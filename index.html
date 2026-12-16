@@ -393,7 +393,7 @@
       <div class="card">
         <div class="card-header">
           <span class="card-title">2. Ventilator (Flow &amp; Volume)</span>
-          <span class="badge" id="ventModeTag">VC-CMV</span>
+          <span class="badge" id="ventModeTag">PSV</span>
         </div>
         <canvas id="ventCanvas" width="380" height="175"></canvas>
         <div class="param-grid" id="ventParams"></div>
@@ -420,39 +420,39 @@
         id: "case1",
         tab: "Case 1: Older Adult (RQ/Acid-Base)",
         title: "78F Post-Op Ischemic Bowel — Mild Respiratory Alkalosis",
-        sceneTag: "Ventilated • Mild Alkalosis",
+        sceneTag: "Spontaneous • PSV",
         visual: {
           vented: true, canopy: false, chestTube: false, crrt: "none", rr: 18,
-          label: "78F", note: "EN @ 55% goal • Vent rate ↑ 45m ago",
+          label: "78F", note: "Spontaneous PSV • EN @ 55% goal • RR drifted ↑",
           defaultExpr: "neutral",
           images: {
-            neutral: "images:case1_neutral.jpg",
-            grimace: "images:case1_grimace.jpg",
-            calm: "images:case1_calm.jpg"
+            neutral: "images/case1_neutral.jpg",
+            grimace: "images/case1_grimace.jpg",
+            calm: "images/case1_calm.jpg"
           }
         },
-        vignette: "78-year-old female (58 kg, BMI 21.5 kg/m²), ICU Day 4 s/p emergency laparotomy for ischemic bowel; PMH COPD and CKD Stage 3. Hemodynamically stable off vasopressors. Continuous enteral feeding running at 55% of estimated goal for 14h.",
+        vignette: "78-year-old female (58 kg, BMI 21.5 kg/m²), ICU Day 4 s/p emergency laparotomy for ischemic bowel; PMH COPD and CKD Stage 3. Hemodynamically stable off vasopressors, breathing spontaneously on Pressure Support Ventilation (PSV). Continuous enteral feeding running at 55% of estimated goal for 14h.",
         labs: "ABG: pH 7.47 | PaCO₂ 34 mmHg | HCO₃⁻ 25 mEq/L | Lactate 1.1 mmol/L",
-        circuit: "ETT cuff intact; inspiratory/expiratory circuit connected to ventilator; no leak.",
+        circuit: "ETT cuff intact; spontaneous PSV circuit connected to ventilator; no leak.",
         vent: {
-          mode: "VC-CMV",
-          wave: "vc_cmv",
-          vtBase: 420, vtVar: 5,
-          rrBase: 18, rrVar: 0.4,
-          peep: "6 cmH₂O",
+          mode: "PSV",
+          wave: "psv",
+          vtBase: 420, vtVar: 26,
+          rrBase: 18, rrVar: 1.8,
+          peep: "PS 8 / PEEP 6",
           fiO2Pct: 35.0,
-          extra: { l: "Ppeak / Pplat", v: "27 / 19 cmH₂O" }
+          extra: { l: "Drive / PEEP", v: "PS 8 / 6 cmH₂O" }
         },
         canRunIC: true,
-        decisionPrompt: "Should you initiate Indirect Calorimetry for this patient right now?",
+        decisionPrompt: "Should you initiate Indirect Calorimetry for this spontaneously breathing PSV patient right now?",
         decisionOptions: [
-          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. FiO₂ is 35.0%, circuit is leak-free, and hemodynamics are stable. The mild alkalosis is key for RQ interpretation rather than a reason to skip testing." },
+          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. FiO₂ is 35.0%, circuit is leak-free, and hemodynamics are stable on PSV. Spontaneous breath variability is normal; account for the mild alkalosis when interpreting RQ." },
           { label: "No — Mild respiratory alkalosis makes REE invalid", ok: false, fb: "Not quite. Acute CO₂ washout shifts VCO₂ and RQ, while VO₂ stays steady and drives ~80% of the Weir equation—so measured REE remains clinically useful." }
         ],
-        icTarget: { mode: "Ventilator Circuit", vo2: 168, vco2: 163, rq: 0.97, ree: 1210, cv: "4.5%", feO2Pct: 31.4 },
+        icTarget: { mode: "Ventilator Circuit (PSV)", vo2: 168, vco2: 163, rq: 0.97, ree: 1210, cv: "5.2%", feO2Pct: 31.4 },
         question: "REE finishes at 1,210 kcal/day with RQ 0.97 while on 55% of estimated caloric needs. What best explains the RQ of 0.97?",
         qOptions: [
-          { text: "Acute respiratory alkalosis (PaCO₂ 34 mmHg) from the recent rate increase is washing out CO₂ stores, elevating VCO₂ and RQ.", ok: true, rat: "Correct. RQ in the ICU is multifactorial and frequently shaped by minute ventilation and acid-base shifts rather than carbohydrate overfeeding (especially at 55% of goal)." },
+          { text: "Spontaneous hyperventilation / acute respiratory alkalosis (PaCO₂ 34 mmHg) is washing out CO₂ stores, elevating VCO₂ and RQ.", ok: true, rat: "Correct. RQ in the ICU is multifactorial and frequently shaped by spontaneous minute ventilation and acid-base shifts rather than carbohydrate overfeeding (especially at 55% of goal)." },
           { text: "Carbohydrate overfeeding is causing lipogenesis; cut calories by 20%.", ok: false, rat: "Incorrect. At 55% of estimated needs, overfeeding is unlikely; jumping to 'overfeeding' ignores the acute ventilatory/acid-base shift." }
         ]
       },
@@ -466,9 +466,9 @@
           label: "54M", note: "Right chest tube: fluid drain, 0 bubbling",
           defaultExpr: "neutral",
           images: {
-            neutral: "images:case2_neutral.jpg",
-            grimace: "images:case2_grimace.jpg",
-            calm: "images:case2_calm.jpg"
+            neutral: "images/case2_neutral.jpg",
+            grimace: "images/case2_grimace.jpg",
+            calm: "images/case2_calm.jpg"
           }
         },
         vignette: "54-year-old male (76 kg), POD #3 s/p bilateral lung transplant for IPF. Low-dose norepinephrine (0.03 mcg/kg/min), on high-dose methylprednisolone and tacrolimus.",
@@ -506,9 +506,9 @@
           label: "16F", note: "Spontaneous breaths on P-high • Dexmedetomidine",
           defaultExpr: "calm",
           images: {
-            calm: "images:case3_calm.jpg",
-            grimace: "images:case3_grimace.jpg",
-            neutral: "images:case3_neutral.jpg"
+            calm: "images/case3_calm.jpg",
+            grimace: "images/case3_grimace.jpg",
+            neutral: "images/case3_neutral.jpg"
           }
         },
         vignette: "16-year-old female (62 kg, 168 cm), ICU Day 5 with influenza-associated pneumonia/ARDS on APRV, breathing spontaneously atop P-high on dexmedetomidine.",
@@ -539,38 +539,38 @@
       {
         id: "case4a",
         tab: "Case 4A: Active CRRT",
-        title: "61M Septic Shock & AKI — Steady-State CVVHDF",
-        sceneTag: "Active CRRT • Heparin",
+        title: "61M Septic Shock & AKI — Steady-State CVVHDF (PSV)",
+        sceneTag: "Spontaneous PSV • Active CRRT",
         visual: {
           vented: true, canopy: false, chestTube: false, crrt: "running", rr: 16,
-          label: "61M", note: "CVVHDF steady 18h • Heparin anticoagulation",
+          label: "61M", note: "Spontaneous PSV • CVVHDF steady 18h (Heparin)",
           defaultExpr: "neutral",
           images: {
-            neutral: "images:case4a_neutral.jpg",
-            grimace: "images:case4a_grimace.jpg",
-            calm: "images:case4a_calm.jpg"
+            neutral: "images/case4a_neutral.jpg",
+            grimace: "images/case4a_grimace.jpg",
+            calm: "images/case4a_calm.jpg"
           }
         },
-        vignette: "61-year-old male (82 kg), ICU Day 6 with septic shock and AKI on CVVHDF with heparin anticoagulation. Flow rates and acid-base status have been steady for 18 hours.",
+        vignette: "61-year-old male (82 kg), ICU Day 6 with septic shock and AKI, breathing spontaneously on Pressure Support Ventilation (PSV) with CVVHDF on heparin anticoagulation. Circuit flow rates, PSV support, and acid-base status have been steady for 18 hours.",
         labs: "ABG: pH 7.38 | PaCO₂ 40 mmHg | HCO₃⁻ 23 mEq/L | Lactate 1.4 mmol/L",
-        circuit: "VC-CMV steady >12h; CRRT running smoothly on heparin.",
+        circuit: "Spontaneous PSV steady >12h; CRRT running smoothly on heparin.",
         vent: {
-          mode: "VC-CMV",
-          wave: "vc_cmv",
-          vtBase: 460, vtVar: 6,
-          rrBase: 16, rrVar: 0.4,
-          peep: "8 cmH₂O",
+          mode: "PSV",
+          wave: "psv",
+          vtBase: 460, vtVar: 24,
+          rrBase: 16, rrVar: 1.5,
+          peep: "PS 10 / PEEP 8",
           fiO2Pct: 40.0,
-          extra: { l: "Ppeak / Pplat", v: "24 / 18 cmH₂O" }
+          extra: { l: "Drive / PEEP", v: "PS 10 / 8 cmH₂O" }
         },
         canRunIC: true,
-        decisionPrompt: "This patient is on active CVVHDF with heparin. Should you run Indirect Calorimetry?",
+        decisionPrompt: "This patient is breathing spontaneously on PSV with active CVVHDF on heparin. Should you run Indirect Calorimetry?",
         decisionOptions: [
-          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. Active, steady-state CRRT with normal acid-base balance does not preclude indirect calorimetry." },
+          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. Active, steady-state CRRT with normal acid-base balance and steady spontaneous PSV does not preclude indirect calorimetry." },
           { label: "No — CRRT always invalidates indirect calorimetry", ok: false, fb: "Incorrect. When CRRT settings and acid-base status are at steady state, IC can be performed reliably." }
         ],
-        icTarget: { mode: "Ventilator Circuit", vo2: 260, vco2: 216, rq: 0.83, ree: 1820, cv: "3.8%", feO2Pct: 36.1 },
-        question: "Measured REE is 1,820 kcal/day (RQ 0.83) on stable CVVHDF with heparin. How should you apply this?",
+        icTarget: { mode: "Ventilator Circuit (PSV)", vo2: 260, vco2: 216, rq: 0.83, ree: 1820, cv: "4.4%", feO2Pct: 36.1 },
+        question: "Measured REE is 1,820 kcal/day (RQ 0.83) on spontaneous PSV and stable CVVHDF with heparin. How should you apply this?",
         qOptions: [
           { text: "Use the measured 1,820 kcal/day to guide the nutrition plan without defaulting to an arbitrary CRRT calorie deduction.", ok: true, rat: "Correct. Steady-state CRRT on heparin provides a valid REE measurement without needing rote calorie adjustments." },
           { text: "Always subtract 200 kcal/day for CRRT regardless of settings or anticoagulation.", ok: false, rat: "Incorrect. Reflexive 200 kcal deductions are not supported and bypass critical evaluation of the actual clinical picture." }
@@ -586,9 +586,9 @@
           label: "49F", note: "Priming CRRT for severe metabolic acidosis",
           defaultExpr: "grimace",
           images: {
-            grimace: "images:case4b_grimace.jpg",
-            neutral: "images:case4b_neutral.jpg",
-            calm: "images:case4b_calm.jpg"
+            grimace: "images/case4b_grimace.jpg",
+            neutral: "images/case4b_neutral.jpg",
+            calm: "images/case4b_calm.jpg"
           }
         },
         vignette: "49-year-old female (68 kg), ICU Day 1 with acute liver failure and severe lactic acidosis. CRRT is priming at bedside to start in 10 minutes to correct acidosis.",
@@ -813,7 +813,6 @@
       return { vt, rr: Number(rr.toFixed(1)), ve: Number(ve) };
     }
 
-    // Fixed cycle from baseline rate so waveforms never jump when numeric RR drifts or buttons are clicked
     function drawVentWaveforms(sc, t) {
       if (!vCtx || !vCanvas) return;
       const w = vCanvas.width, h = vCanvas.height;
@@ -865,6 +864,17 @@
               const e = Math.exp(-((cyc - 0.32) / 0.68) * 4.8);
               flowVal = -0.72 * e;
               volVal = 0.82 * e;
+            }
+          } else if (mode === "psv") {
+            if (cyc < 0.34) {
+              const i = cyc / 0.34;
+              const rise = Math.min(1, i * 4.5);
+              flowVal = 0.74 * rise * Math.exp(-Math.max(0, i - 0.2) * 1.5);
+              volVal = 0.80 * Math.pow(i, 0.85);
+            } else {
+              const e = Math.exp(-((cyc - 0.34) / 0.66) * 4.6);
+              flowVal = -0.70 * e;
+              volVal = 0.80 * e;
             }
           } else if (mode === "aprv") {
             if (cyc < 0.88) {
@@ -1142,5 +1152,7 @@
     selectCase(0);
     requestAnimationFrame(tick);
   </script>
+</body>
+</html>
 </body>
 </html>
