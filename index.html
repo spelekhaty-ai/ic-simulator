@@ -120,19 +120,29 @@
       justify-content: space-between;
       overflow: hidden;
     }
-    .patient-visual-row {
-      display: grid;
-      grid-template-columns: 165px 1fr;
-      gap: 12px;
+    .bedside-stage {
+      position: relative;
+      background: var(--panel-dark);
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      min-height: 245px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       align-items: center;
+      overflow: hidden;
     }
-    @media (max-width: 520px) {
-      .patient-visual-row { grid-template-columns: 1fr; }
+    .patient-visual-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
     }
     .patient-frame {
       position: relative;
-      width: 165px;
-      height: 165px;
+      width: 175px;
+      height: 175px;
       border-radius: 8px;
       background: #0f172a;
       border: 1px solid #334155;
@@ -155,9 +165,44 @@
     }
     .expr-controls {
       display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 6px;
+      flex-wrap: nowrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .expr-btn {
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .expr-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+      color: #fff;
+      font-weight: 600;
+    }
+    .bedside-caption {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin-top: 8px;
+      text-align: center;
+      width: 100%;
+    }
+    .patient-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .img-fallback {
+      padding: 8px;
+      font-size: 0.75rem;
+      color: #94a3b8;
     }
     .expr-btn {
       background: #0f172a;
@@ -394,10 +439,10 @@
           <span class="badge" id="sceneTag">ICU</span>
         </div>
           <div class="bedside-stage">
-            <div class="patient-visual-row" style="grid-template-columns: 165px;">
-              <div>
-                <div class="patient-frame" id="patientFrame">
-                  <img id="patientImg" alt="Patient expression" />
+          <div class="patient-visual-row">
+            <div>
+              <div class="patient-frame" id="patientFrame">
+                <img id="patientImg" alt="Patient expression" />
                 <div class="img-fallback" id="imgFallback"></div>
               </div>
               <div class="expr-controls" id="exprControls"></div>
@@ -405,7 +450,6 @@
           </div>
           <div class="bedside-caption" id="bedsideCaption"></div>
         </div>
-      </div>
 
       <div class="card">
         <div class="card-header">
