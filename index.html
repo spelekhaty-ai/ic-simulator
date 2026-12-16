@@ -6,10 +6,10 @@
   <title>ICU Indirect Calorimetry Bedside Simulator</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-alt: #0b1220;
-      --border: #334155;
+      --bg: #0b1120;
+      --panel: #162033;
+      --panel-dark: #090f1d;
+      --border: #2c3e5a;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -23,72 +23,71 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.45;
     }
     .app-shell {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 16px;
+      padding: 14px;
     }
     header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
     }
-    header h1 {
-      font-size: 1.25rem;
-      margin: 0;
-      color: #fff;
-    }
-    header p {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
-      color: var(--muted);
+    header h1 { font-size: 1.2rem; margin: 0; color: #fff; }
+    header p { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
+    .badge {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 600;
+      border: 1px solid rgba(56, 189, 248, 0.35);
     }
     .scenario-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .tab-btn {
       background: var(--panel);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-radius: 8px;
       cursor: pointer;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      transition: all 0.15s ease;
     }
     .tab-btn:hover { color: #fff; border-color: var(--accent); }
     .tab-btn.active {
-      background: rgba(56, 189, 248, 0.16);
+      background: rgba(56, 189, 248, 0.18);
       color: #fff;
       border-color: var(--accent);
     }
 
-    /* Bedside ICU Room Grid */
     .icu-room {
       display: grid;
-      grid-template-columns: 1.15fr 1fr 1fr;
-      gap: 14px;
-      margin-bottom: 16px;
+      grid-template-columns: 1.2fr 1fr 1.05fr;
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    @media (max-width: 1024px) {
+    @media (max-width: 1080px) {
       .icu-room { grid-template-columns: 1fr; }
     }
-    .monitor-card {
+    .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -97,206 +96,177 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 8px;
+      padding-bottom: 7px;
+      margin-bottom: 10px;
     }
     .card-title {
-      font-size: 0.9rem;
+      font-size: 0.84rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--accent);
     }
-    .badge {
-      font-size: 0.75rem;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    /* Bedside Visual Scene */
-    .room-canvas {
-      background: linear-gradient(180deg, #0b1324 0%, #162238 100%);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px;
-      min-height: 250px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .equipment-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .eq-pill {
-      font-size: 0.76rem;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: #0f172a;
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-    }
-    .eq-pill.warn { border-color: var(--amber); color: #fde68a; }
-    .eq-pill.ok { border-color: var(--green); color: #bbf7d0; }
-
-    /* Ventilator Monitor */
-    canvas#ventCanvas {
+    canvas.screen {
       width: 100%;
-      height: 195px;
       border-radius: 8px;
+      background: var(--panel-dark);
       border: 1px solid #1e293b;
       display: block;
     }
+    canvas#patientCanvas { height: 235px; }
+    canvas#ventCanvas { height: 185px; }
+
     .param-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      margin-top: 10px;
-    }
-    .param-box {
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 6px 8px;
-    }
-    .param-label { font-size: 0.7rem; color: var(--muted); }
-    .param-val { font-size: 0.88rem; font-weight: 700; color: #fff; }
-
-    /* Indirect Calorimeter Panel */
-    .ic-standby {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      background: var(--panel-alt);
-      border: 1px dashed var(--border);
-      border-radius: 10px;
-      padding: 20px;
-      color: var(--muted);
-    }
-    .ic-active {
-      background: #071318;
-      border: 1px solid #0ea5e9;
-      border-radius: 10px;
-      padding: 12px;
-      animation: slideIn 0.35s ease-out;
-    }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateX(14px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
-    .ic-metrics {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
       margin-top: 8px;
     }
-    .ic-metric {
-      background: #0f1f26;
-      border: 1px solid #164e63;
-      border-radius: 8px;
-      padding: 8px 10px;
+    .param-box {
+      background: var(--panel-dark);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 7px;
     }
-    .ic-metric.highlight {
-      border-color: var(--green);
-      background: rgba(34, 197, 94, 0.1);
-    }
-    .ic-num { font-size: 1.25rem; font-weight: 800; color: #fff; }
-    .ic-sub { font-size: 0.74rem; color: #7dd3fc; }
+    .param-label { font-size: 0.68rem; color: var(--muted); }
+    .param-val { font-size: 0.85rem; font-weight: 700; color: #fff; }
 
-    /* Clinical Vignette & Interactive Stages */
+    /* Indirect Calorimeter UI */
+    .ic-ui {
+      background: #06131a;
+      border: 1px solid #0e7490;
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 235px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .ic-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #67e8f9;
+      border-bottom: 1px solid #164e63;
+      padding-bottom: 6px;
+    }
+    .timer-pill {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #fbbf24;
+      border: 1px solid #334155;
+    }
+    .progress-track {
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+      border: 1px solid #1e293b;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0284c7, #22c55e);
+      transition: width 0.25s linear;
+    }
+    .ic-readouts {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 6px;
+    }
+    .ic-tile {
+      background: #0b1c26;
+      border: 1px solid #155e75;
+      border-radius: 7px;
+      padding: 7px 8px;
+    }
+    .ic-tile.final {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.12);
+    }
+    .ic-val { font-size: 1.15rem; font-weight: 800; color: #fff; }
+    .ic-sub { font-size: 0.72rem; color: #7dd3fc; }
+
     .workflow-grid {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
-      gap: 14px;
+      gap: 12px;
     }
     @media (max-width: 900px) {
       .workflow-grid { grid-template-columns: 1fr; }
     }
-    .clinical-box {
+    .box {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
     }
-    .clinical-box h2 {
-      font-size: 1.05rem;
-      margin: 0 0 10px;
-      color: #fff;
-    }
-    .detail-row {
-      margin-bottom: 8px;
-      font-size: 0.88rem;
-    }
-    .detail-row strong { color: var(--accent); }
-    .lab-strip {
-      background: var(--panel-alt);
+    .box h2 { margin: 0 0 8px; font-size: 1rem; color: #fff; }
+    .row { margin-bottom: 7px; font-size: 0.87rem; }
+    .row strong { color: var(--accent); }
+    .lab-box {
+      background: var(--panel-dark);
       border-left: 3px solid var(--amber);
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
-      margin: 10px 0;
+      font-family: ui-monospace, monospace;
+      font-size: 0.8rem;
+      margin: 8px 0;
     }
-    .option-btn {
+    .opt-btn {
       display: block;
       width: 100%;
       text-align: left;
-      background: var(--panel-alt);
+      background: var(--panel-dark);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      padding: 9px 11px;
+      margin-bottom: 7px;
       cursor: pointer;
-      font-size: 0.88rem;
-      transition: border-color 0.15s;
-    }
-    .option-btn:hover { border-color: var(--accent); }
-    .option-btn.selected-correct {
-      border-color: var(--green);
-      background: rgba(34, 197, 94, 0.14);
-    }
-    .option-btn.selected-wrong {
-      border-color: var(--red);
-      background: rgba(239, 68, 68, 0.14);
-    }
-    .feedback-banner {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
       font-size: 0.86rem;
     }
-    .feedback-banner.ok {
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid var(--green);
-      color: #dcfce7;
-    }
-    .feedback-banner.err {
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid var(--red);
-      color: #fee2e2;
-    }
-    .primary-btn {
+    .opt-btn:hover { border-color: var(--accent); }
+    .opt-btn.ok { border-color: var(--green); background: rgba(34, 197, 94, 0.14); }
+    .opt-btn.err { border-color: var(--red); background: rgba(239, 68, 68, 0.14); }
+    .btn-primary {
       background: var(--accent);
       color: #082f49;
-      font-weight: 700;
       border: none;
       border-radius: 8px;
-      padding: 9px 14px;
+      padding: 8px 13px;
+      font-weight: 700;
+      font-size: 0.84rem;
       cursor: pointer;
-      font-size: 0.86rem;
-      margin-top: 8px;
+      margin-top: 6px;
     }
-    .primary-btn:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      margin-top: 6px;
+      margin-left: 6px;
+    }
+    .feedback {
+      margin-top: 8px;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+    }
+    .feedback.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid var(--green); color: #dcfce7; }
+    .feedback.err { background: rgba(239, 68, 68, 0.14); border: 1px solid var(--red); color: #fee2e2; }
   </style>
 </head>
 <body>
@@ -304,323 +274,748 @@
     <header>
       <div>
         <h1>Critical Care Indirect Calorimetry Bedside Simulator</h1>
-        <p>Evaluate clinical readiness, bedside equipment, and ventilator waveforms before initiating metabolic monitoring.</p>
+        <p>Assess clinical readiness, watch the 60-second indirect calorimeter acquisition, and interpret physiological data.</p>
       </div>
-      <span class="badge" id="headerBadge">Scenario 1 of 6</span>
+      <span class="badge" id="caseCounter">Scenario 1 of 6</span>
     </header>
 
-    <div class="scenario-tabs" id="scenarioTabs"></div>
+    <div class="scenario-tabs" id="tabs"></div>
 
-    <!-- Top Row: Bedside Scene + Ventilator + Indirect Calorimeter -->
     <div class="icu-room">
-      <!-- 1. Patient & Bedside Environment -->
-      <div class="monitor-card">
+      <div class="card">
         <div class="card-header">
-          <span class="card-title">1. Bedside Environment</span>
-          <span class="badge" id="patientBadge">ICU Bed 04</span>
+          <span class="card-title">1. Patient &amp; Bedside Scene</span>
+          <span class="badge" id="sceneTag">ICU</span>
         </div>
-        <div class="room-canvas">
-          <svg id="bedsideSvg" viewBox="0 0 360 175" width="100%" height="175" aria-label="ICU patient bedside illustration"></svg>
-          <div class="equipment-tags" id="equipmentTags"></div>
-        </div>
+        <canvas id="patientCanvas" class="screen" width="440" height="235"></canvas>
       </div>
 
-      <!-- 2. Ventilator / Respiratory Monitor -->
-      <div class="monitor-card">
+      <div class="card">
         <div class="card-header">
-          <span class="card-title">2. Ventilator &amp; Scalars</span>
-          <span class="badge" id="ventModeBadge">VC-CMV</span>
+          <span class="card-title">2. Ventilator &amp; Waveforms</span>
+          <span class="badge" id="ventModeTag">VC-CMV</span>
         </div>
-        <canvas id="ventCanvas" width="380" height="195"></canvas>
+        <canvas id="ventCanvas" class="screen" width="380" height="185"></canvas>
         <div class="param-grid" id="ventParams"></div>
       </div>
 
-      <!-- 3. Indirect Calorimeter -->
-      <div class="monitor-card">
+      <div class="card">
         <div class="card-header">
           <span class="card-title">3. Indirect Calorimeter</span>
-          <span class="badge" id="icStateBadge">Standby (Outside Room)</span>
+          <span class="badge" id="icStatusTag">Standby</span>
         </div>
-        <div id="icContainer"></div>
+        <div class="ic-ui" id="icPanel"></div>
       </div>
     </div>
 
-    <!-- Bottom Row: Patient Scenario & Interactive Decision / Interpretation -->
     <div class="workflow-grid">
-      <div class="clinical-box" id="vignetteBox"></div>
-      <div class="clinical-box" id="interactionBox"></div>
+      <div class="box" id="vignetteCard"></div>
+      <div class="box" id="actionCard"></div>
     </div>
   </div>
 
-  <script src="scenarios.js"></script>
-  <script src="waveforms.js"></script>
   <script>
-    let currentIdx = 0;
-    let stage = "assess"; // "assess" | "ic_running" | "interpret"
-    let decisionFeedback = null;
-    let postAnswerState = null;
+    const SCENARIOS = [
+      {
+        id: "case1",
+        tab: "Case 1: Older Adult (RQ/Acid-Base)",
+        title: "78F Post-Op Ischemic Bowel — Mild Respiratory Alkalosis",
+        sceneTag: "Ventilated • Mild Alkalosis",
+        visual: { vented: true, canopy: false, chestTube: false, crrt: "none", rr: 18, hair: "silver", ageLabel: "78F", note: "EN @ 55% goal • Vent rate ↑ 45m ago" },
+        vignette: "78-year-old female (58 kg, BMI 21.5 kg/m²), ICU Day 4 s/p emergency laparotomy for ischemic bowel; PMH COPD and CKD Stage 3. Hemodynamically stable off vasopressors. Continuous enteral feeding running at 55% of estimated goal for 14h.",
+        labs: "ABG: pH 7.47 | PaCO₂ 34 mmHg | HCO₃⁻ 25 mEq/L | Lactate 1.1 mmol/L",
+        circuit: "ETT cuff intact; no circuit leak.",
+        vent: {
+          mode: "VC-CMV",
+          wave: "vc_cmv",
+          fiO2: 0.35,
+          params: [
+            { l: "VT (Set/Exp)", v: "420 / 418 mL" },
+            { l: "RR (Total)", v: "18 / 18 bpm" },
+            { l: "PEEP", v: "6 cmH₂O" },
+            { l: "FiO₂", v: "0.35" },
+            { l: "Ppeak / Pplat", v: "27 / 19 cmH₂O" },
+            { l: "VE", v: "7.5 L/min" }
+          ]
+        },
+        canRunIC: true,
+        decisionPrompt: "Should you initiate Indirect Calorimetry for this patient right now?",
+        decisionOptions: [
+          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. FiO₂ is 0.35, circuit is leak-free, and hemodynamics are stable. The mild alkalosis is key for RQ interpretation rather than a reason to skip testing." },
+          { label: "No — Mild respiratory alkalosis makes REE invalid", ok: false, fb: "Not quite. Acute CO₂ washout shifts VCO₂ and RQ, while VO₂ stays steady and drives ~80% of the Weir equation—so measured REE remains clinically useful." }
+        ],
+        icTarget: { mode: "Ventilator Circuit", vo2: 168, vco2: 163, rq: 0.97, ree: 1210, cv: "4.5%" },
+        question: "REE finishes at 1,210 kcal/day with RQ 0.97 while on 55% of estimated caloric needs. What best explains the RQ of 0.97?",
+        qOptions: [
+          { text: "Acute respiratory alkalosis (PaCO₂ 34 mmHg) from the recent rate increase is washing out CO₂ stores, elevating VCO₂ and RQ.", ok: true, rat: "Correct. RQ in the ICU is multifactorial and frequently shaped by minute ventilation and acid-base shifts rather than carbohydrate overfeeding (especially at 55% of goal)." },
+          { text: "Carbohydrate overfeeding is causing lipogenesis; cut calories by 20%.", ok: false, rat: "Incorrect. At 55% of estimated needs, overfeeding is unlikely; jumping to 'overfeeding' ignores the acute ventilatory/acid-base shift." }
+        ]
+      },
+      {
+        id: "case2",
+        tab: "Case 2: Lung Transplant (Chest Tube)",
+        title: "54M POD #3 Bilateral Lung Transplant — Pleural Chest Tube",
+        sceneTag: "Ventilated • Chest Tube (No Leak)",
+        visual: { vented: true, canopy: false, chestTube: true, crrt: "none", rr: 14, hair: "brown", ageLabel: "54M", note: "Right chest tube: fluid drain, 0 bubbling" },
+        vignette: "54-year-old male (76 kg), POD #3 s/p bilateral lung transplant for IPF. Low-dose norepinephrine (0.03 mcg/kg/min), on high-dose methylprednisolone and tacrolimus.",
+        labs: "ABG: pH 7.40 | PaCO₂ 41 mmHg | HCO₃⁻ 25 mEq/L",
+        circuit: "Right pleural chest tube to water-seal atrium; gentle fluid tidal, zero air bubbling; VTi 510 mL / VTe 508 mL.",
+        vent: {
+          mode: "PC-CMV",
+          wave: "pc_cmv",
+          fiO2: 0.40,
+          params: [
+            { l: "ΔP (Set)", v: "14 cmH₂O" },
+            { l: "VTi / VTe", v: "510 / 508 mL" },
+            { l: "RR (Total)", v: "14 / 14 bpm" },
+            { l: "PEEP", v: "8 cmH₂O" },
+            { l: "FiO₂", v: "0.40" },
+            { l: "VE", v: "7.1 L/min" }
+          ]
+        },
+        canRunIC: true,
+        decisionPrompt: "Does this post-transplant chest tube prevent running Indirect Calorimetry?",
+        decisionOptions: [
+          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. A fluid-drainage chest tube without water-seal bubbling and with matched VTi/VTe (510 vs. 508 mL) indicates no bronchopleural air leak." },
+          { label: "No — Any chest tube invalidates indirect calorimetry", ok: false, fb: "Incorrect. Only an active air leak lets respiratory gas escape the circuit; absence of bubbling and matched tidal volumes support a closed system." }
+        ],
+        icTarget: { mode: "Ventilator Circuit", vo2: 275, vco2: 228, rq: 0.83, ree: 1925, cv: "3.3%" },
+        question: "How did you confirm the chest tube was not causing an air leak prior to measurement?",
+        qOptions: [
+          { text: "Checked water-seal chamber for absence of bubbling and verified inspired vs. expired tidal volumes matched (510 vs. 508 mL).", ok: true, rat: "Correct. Both visual drainage inspection and ventilator volume comparison confirm gas isn't escaping via a pleural leak." },
+          { text: "Clamped the chest tube for the duration of the measurement.", ok: false, rat: "Incorrect. Clamping a chest tube risks tension pneumothorax and is unsafe." }
+        ]
+      },
+      {
+        id: "case3",
+        tab: "Case 3: 16yo on APRV",
+        title: "16F Severe Influenza Pneumonia/ARDS — APRV Mode",
+        sceneTag: "16yo • APRV",
+        visual: { vented: true, canopy: false, chestTube: false, crrt: "none", rr: 16, hair: "dark", ageLabel: "16F", note: "Spontaneous breaths on P-high • Dexmedetomidine" },
+        vignette: "16-year-old female (62 kg, 168 cm), ICU Day 5 with influenza-associated pneumonia/ARDS on APRV, breathing spontaneously atop P-high on dexmedetomidine.",
+        labs: "ABG: pH 7.39 | PaCO₂ 43 mmHg | HCO₃⁻ 26 mEq/L",
+        circuit: "Stable APRV settings x 6 hours; cuff leak-free.",
+        vent: {
+          mode: "APRV",
+          wave: "aprv",
+          fiO2: 0.45,
+          params: [
+            { l: "P-high / P-low", v: "24 / 0 cmH₂O" },
+            { l: "T-high / T-low", v: "4.5 / 0.5 s" },
+            { l: "Spont RR", v: "14 bpm" },
+            { l: "FiO₂", v: "0.45" },
+            { l: "Mean Paw", v: "21 cmH₂O" },
+            { l: "VE (Total)", v: "8.2 L/min" }
+          ]
+        },
+        canRunIC: true,
+        decisionPrompt: "Can Indirect Calorimetry be run on this 16-year-old patient on APRV?",
+        decisionOptions: [
+          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. With steady FiO₂ (0.45), no circuit leak, and calm spontaneous breaths, steady-state gas exchange can be captured across T-low releases." },
+          { label: "No — APRV cannot be measured with indirect calorimetry", ok: false, fb: "Incorrect. While T-low releases and spontaneous breaths introduce mild breath-to-breath variability, steady state (<10% CV) is achievable when breathing is calm and stable." }
+        ],
+        icTarget: { mode: "Ventilator (APRV)", vo2: 248, vco2: 211, rq: 0.85, ree: 1745, cv: "6.6%" },
+        question: "What is key when interpreting REE (1,745 kcal/day) and %CV (6.6%) in this 16-year-old on APRV?",
+        qOptions: [
+          { text: "%CV < 10% meets steady-state criteria despite spontaneous breath variance on APRV, and measured REE avoids adult formula error in an adolescent.", ok: true, rat: "Correct. Adolescent energy needs combine growth/maturation with critical illness stress, and %CV under 10% indicates acceptable stability." },
+          { text: "Any %CV above 5% requires neuromuscular blockade before testing.", ok: false, rat: "Incorrect. The standard steady-state cutoff is %CV < 10%; paralysis is not required." }
+        ]
+      },
+      {
+        id: "case4a",
+        tab: "Case 4A: Active CRRT (Heparin)",
+        title: "61M Septic Shock & AKI — Steady-State CVVHDF (Heparin)",
+        sceneTag: "Active CRRT • Heparin",
+        visual: { vented: true, canopy: false, chestTube: false, crrt: "running", rr: 16, hair: "gray", ageLabel: "61M", note: "CVVHDF steady 18h • Heparin anticoagulation" },
+        vignette: "61-year-old male (82 kg), ICU Day 6 with septic shock and AKI on CVVHDF with heparin anticoagulation. Flow rates and acid-base status have been steady for 18 hours.",
+        labs: "ABG: pH 7.38 | PaCO₂ 40 mmHg | HCO₃⁻ 23 mEq/L | Lactate 1.4 mmol/L",
+        circuit: "VC-CMV steady >12h; CRRT running smoothly on heparin.",
+        vent: {
+          mode: "VC-CMV",
+          wave: "vc_cmv",
+          fiO2: 0.40,
+          params: [
+            { l: "VT (Set/Exp)", v: "460 / 460 mL" },
+            { l: "RR (Total)", v: "16 / 16 bpm" },
+            { l: "PEEP", v: "8 cmH₂O" },
+            { l: "FiO₂", v: "0.40" },
+            { l: "Ppeak / Pplat", v: "24 / 18 cmH₂O" },
+            { l: "VE", v: "7.4 L/min" }
+          ]
+        },
+        canRunIC: true,
+        decisionPrompt: "This patient is on active CVVHDF with heparin. Should you run Indirect Calorimetry?",
+        decisionOptions: [
+          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. Active, steady-state CRRT with normal acid-base balance does not preclude indirect calorimetry." },
+          { label: "No — CRRT always invalidates indirect calorimetry", ok: false, fb: "Incorrect. When CRRT settings and acid-base status are at steady state, IC can be performed reliably." }
+        ],
+        icTarget: { mode: "Ventilator Circuit", vo2: 260, vco2: 216, rq: 0.83, ree: 1820, cv: "3.8%" },
+        question: "Measured REE is 1,820 kcal/day (RQ 0.83) on stable CVVHDF with heparin. How should you apply this?",
+        qOptions: [
+          { text: "Use the measured 1,820 kcal/day to guide the nutrition plan without defaulting to an arbitrary CRRT calorie deduction.", ok: true, rat: "Correct. Steady-state CRRT on heparin provides a valid REE measurement without needing rote calorie adjustments." },
+          { text: "Always subtract 200 kcal/day for CRRT regardless of settings or anticoagulation.", ok: false, rat: "Incorrect. Reflexive 200 kcal deductions are not supported and bypass critical evaluation of the actual clinical picture." }
+        ]
+      },
+      {
+        id: "case4b",
+        tab: "Case 4B: CRRT Start (Reject)",
+        title: "49F Acute Liver Failure — Imminent CRRT Start for Acidosis",
+        sceneTag: "Reject / Defer • Acidosis",
+        visual: { vented: true, canopy: false, chestTube: false, crrt: "priming", rr: 26, hair: "brown", ageLabel: "49F", note: "Priming CRRT for severe metabolic acidosis" },
+        vignette: "49-year-old female (68 kg), ICU Day 1 with acute liver failure and severe lactic acidosis. CRRT is priming at bedside to start in 10 minutes to correct acidosis.",
+        labs: "ABG: pH 7.19 | PaCO₂ 26 mmHg | HCO₃⁻ 10 mEq/L | Lactate 9.4 mmol/L",
+        circuit: "Compensatory tachypnea (RR 26); CRRT about to initiate.",
+        vent: {
+          mode: "PRVC",
+          wave: "pc_cmv",
+          fiO2: 0.45,
+          params: [
+            { l: "VT (Target)", v: "450 mL" },
+            { l: "RR (Total)", v: "26 bpm" },
+            { l: "PEEP", v: "6 cmH₂O" },
+            { l: "FiO₂", v: "0.45" },
+            { l: "Ppeak", v: "23 cmH₂O" },
+            { l: "VE", v: "11.7 L/min" }
+          ]
+        },
+        canRunIC: false,
+        decisionPrompt: "CRRT is about to start for severe metabolic acidosis (pH 7.19). Should you run IC now?",
+        decisionOptions: [
+          { label: "Reject / Defer — Uncompensated acid-base shift & imminent CRRT start", ok: true, fb: "Correct! The issue is timing and uncompensated acid-base disequilibrium—bicarbonate buffering and CRRT initiation will rapidly shift CO₂ pools." },
+          { label: "Yes — Start IC right now before CRRT begins", ok: false, fb: "Incorrect. Severe uncompensated acidosis and imminent CRRT initiation violate steady-state gas exchange." }
+        ],
+        icTarget: null,
+        question: "Why is IC rejected/deferred in Case 4B compared with Case 4A?",
+        qOptions: [
+          { text: "Timing and indication: uncompensated acidosis and imminent CRRT initiation cause rapid acid-base and CO₂ shifts that violate steady state.", ok: true, rat: "Correct. It is not CRRT itself, but the acute acid-base instability and transition at CRRT initiation that invalidate steady-state assumptions." },
+          { text: "PRVC cannot be used with indirect calorimetry.", ok: false, rat: "Incorrect. PRVC is not the reason to defer; acute acid-base instability is." }
+        ]
+      },
+      {
+        id: "case5",
+        tab: "Case 5: Non-Vented (Canopy)",
+        title: "67M Necrotizing Pancreatitis — Canopy Hood Mode",
+        sceneTag: "Non-Vented • Canopy",
+        visual: { vented: false, canopy: true, chestTube: false, crrt: "none", rr: 16, hair: "gray", ageLabel: "67M", note: "Room air (SpO₂ 97%) • Canopy hood" },
+        vignette: "67-year-old male (68 kg), step-down unit recovering from necrotizing pancreatitis with weight loss; calm, resting supine on room air.",
+        labs: "HCO₃⁻ 24 mEq/L | Temp 36.8°C | SpO₂ 97% (RA)",
+        circuit: "No ventilator; clear ventilated canopy hood positioned for diluted-flow IC.",
+        vent: {
+          mode: "CANOPY (ROOM AIR)",
+          wave: "canopy",
+          fiO2: 0.21,
+          params: [
+            { l: "Interface", v: "Canopy Hood" },
+            { l: "SpO₂", v: "97% (RA)" },
+            { l: "Resp Rate", v: "16 bpm" },
+            { l: "Heart Rate", v: "78 bpm" },
+            { l: "Canopy Flow", v: "36 L/min" },
+            { l: "FeCO₂", v: "0.75%" }
+          ]
+        },
+        canRunIC: true,
+        decisionPrompt: "This patient is non-vented on room air. How should you proceed?",
+        decisionOptions: [
+          { label: "Yes — Initiate 60s Canopy Hood Indirect Calorimetry Run", ok: true, fb: "Correct. Spontaneously breathing patients can be measured using a ventilated canopy hood with diluted airflow." },
+          { label: "No — Indirect calorimetry requires mechanical ventilation", ok: false, fb: "Incorrect. Canopy hood mode is designed for spontaneously breathing patients." }
+        ],
+        icTarget: { mode: "Canopy Hood", vo2: 235, vco2: 195, rq: 0.83, ree: 1645, cv: "4.3%" },
+        question: "What is essential during canopy hood indirect calorimetry?",
+        qOptions: [
+          { text: "A leak-free drape seal and canopy flow rate (~30–40 L/min) maintaining FeCO₂ in the analyzer's target window (~0.7–1.0%) while the patient rests quietly.", ok: true, rat: "Correct. Proper canopy dilution and a good seal prevent CO₂ accumulation or gas loss." },
+          { text: "Checking endotracheal tube cuff pressure.", ok: false, rat: "Incorrect. There is no endotracheal tube in canopy mode." }
+        ]
+      }
+    ];
 
-    const waveEngine = new VentilatorWaveformEngine("ventCanvas");
-    waveEngine.start();
+    let idx = 0;
+    let phase = "assess"; // "assess" | "ic_ready" | "ic_running" | "ic_done" | "interpret"
+    let decState = null;
+    let qState = null;
+    let icSecondsLeft = 60;
+    let icInterval = null;
+    let liveVo2 = 0, liveVco2 = 0, liveRq = 0;
+    let animT = 0;
+
+    const pCanvas = document.getElementById("patientCanvas");
+    const pCtx = pCanvas.getContext("2d");
+    const vCanvas = document.getElementById("ventCanvas");
+    const vCtx = vCanvas.getContext("2d");
 
     function renderTabs() {
-      const container = document.getElementById("scenarioTabs");
-      container.innerHTML = "";
-      SCENARIOS.forEach((sc, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "tab-btn" + (idx === currentIdx ? " active" : "");
-        btn.textContent = sc.tabTitle;
-        btn.onclick = () => loadScenario(idx);
-        container.appendChild(btn);
+      const el = document.getElementById("tabs");
+      el.innerHTML = SCENARIOS.map((s, i) =>
+        `<button class="tab-btn ${i === idx ? "active" : ""}" onclick="selectCase(${i})">${s.tab}</button>`
+      ).join("");
+    }
+
+    function drawPatientScene(sc, t) {
+      const w = pCanvas.width, h = pCanvas.height;
+      const v = sc.visual;
+      pCtx.clearRect(0, 0, w, h);
+
+      // Room wall & floor
+      pCtx.fillStyle = "#0a1324";
+      pCtx.fillRect(0, 0, w, h * 0.78);
+      pCtx.fillStyle = "#111c33";
+      pCtx.fillRect(0, h * 0.78, w, h * 0.22);
+
+      // IV Pole & Bag on left
+      pCtx.strokeStyle = "#64748b";
+      pCtx.lineWidth = 2.5;
+      pCtx.beginPath();
+      pCtx.moveTo(26, 185);
+      pCtx.lineTo(26, 35);
+      pCtx.moveTo(14, 185);
+      pCtx.lineTo(38, 185);
+      pCtx.stroke();
+      pCtx.fillStyle = "rgba(56,189,248,0.25)";
+      pCtx.strokeStyle = "#38bdf8";
+      pCtx.lineWidth = 1.5;
+      pCtx.fillRect(30, 46, 16, 26);
+      pCtx.strokeRect(30, 46, 16, 26);
+      // IV line to arm
+      pCtx.beginPath();
+      pCtx.moveTo(38, 72);
+      pCtx.quadraticCurveTo(60, 120, 126, 134);
+      pCtx.stroke();
+
+      // Hospital Bed Frame & Rails
+      pCtx.fillStyle = "#334155";
+      pCtx.fillRect(58, 156, 195, 11);
+      pCtx.fillRect(64, 167, 8, 28);
+      pCtx.fillRect(240, 167, 8, 28);
+      // Headboard
+      pCtx.fillStyle = "#475569";
+      pCtx.fillRect(56, 98, 9, 69);
+
+      // Mattress & Pillow
+      pCtx.fillStyle = "#1e293b";
+      pCtx.beginPath();
+      pCtx.moveTo(65, 156);
+      pCtx.lineTo(65, 118);
+      pCtx.lineTo(122, 126);
+      pCtx.lineTo(253, 134);
+      pCtx.lineTo(253, 156);
+      pCtx.closePath();
+      pCtx.fill();
+
+      // Pillow
+      pCtx.fillStyle = "#cbd5e1";
+      pCtx.beginPath();
+      pCtx.ellipse(84, 116, 18, 8, 0.22, 0, Math.PI * 2);
+      pCtx.fill();
+
+      // Chest breathing motion
+      const breathAmp = Math.sin(t * (v.rr / 60) * Math.PI * 2) * 2.2;
+
+      // Patient Torso & Blanket
+      pCtx.fillStyle = "#60a5fa";
+      pCtx.beginPath();
+      pCtx.moveTo(102, 118);
+      pCtx.lineTo(175, 128 + breathAmp * 0.4);
+      pCtx.lineTo(175, 146);
+      pCtx.lineTo(102, 134);
+      pCtx.closePath();
+      pCtx.fill();
+
+      // Blanket over lower body
+      pCtx.fillStyle = "#0284c7";
+      pCtx.fillRect(162, 128, 90, 22);
+
+      // Patient Head & Hair
+      pCtx.fillStyle = "#e2b89b";
+      pCtx.beginPath();
+      pCtx.arc(94, 102, 13, 0, Math.PI * 2);
+      pCtx.fill();
+
+      pCtx.fillStyle = v.hair === "silver" ? "#cbd5e1" : v.hair === "gray" ? "#94a3b8" : "#3f2e21";
+      pCtx.beginPath();
+      pCtx.arc(92, 99, 13, Math.PI * 0.85, Math.PI * 1.95);
+      pCtx.fill();
+
+      // Side rail
+      pCtx.strokeStyle = "#94a3b8";
+      pCtx.lineWidth = 2;
+      pCtx.strokeRect(110, 124, 128, 24);
+
+      // Ventilator tubing or Canopy Hood
+      if (v.vented) {
+        pCtx.strokeStyle = "#38bdf8";
+        pCtx.lineWidth = 3;
+        pCtx.beginPath();
+        pCtx.moveTo(104, 108);
+        pCtx.bezierCurveTo(135, 85, 165, 82, 205, 92);
+        pCtx.stroke();
+      } else if (v.canopy) {
+        pCtx.fillStyle = "rgba(56, 189, 248, 0.14)";
+        pCtx.strokeStyle = "#38bdf8";
+        pCtx.lineWidth = 2;
+        pCtx.beginPath();
+        pCtx.ellipse(96, 104, 34, 24, 0, Math.PI, Math.PI * 2);
+        pCtx.lineTo(130, 124);
+        pCtx.lineTo(62, 124);
+        pCtx.closePath();
+        pCtx.fill();
+        pCtx.stroke();
+      }
+
+      // Chest tube + water-seal atrium (no bubbling)
+      if (v.chestTube) {
+        pCtx.strokeStyle = "#f59e0b";
+        pCtx.lineWidth = 2.5;
+        pCtx.beginPath();
+        pCtx.moveTo(136, 126);
+        pCtx.quadraticCurveTo(165, 178, 206, 178);
+        pCtx.stroke();
+
+        pCtx.fillStyle = "#0f172a";
+        pCtx.strokeStyle = "#f59e0b";
+        pCtx.lineWidth = 1.5;
+        pCtx.fillRect(206, 158, 32, 36);
+        pCtx.strokeRect(206, 158, 32, 36);
+        pCtx.fillStyle = "rgba(239, 68, 68, 0.5)";
+        pCtx.fillRect(209, 178, 26, 14);
+        pCtx.fillStyle = "#fde68a";
+        pCtx.font = "9px system-ui, sans-serif";
+        pCtx.fillText("Drain (No Leak)", 198, 152);
+      }
+
+      // CRRT Console on right
+      if (v.crrt !== "none") {
+        const active = v.crrt === "running";
+        pCtx.fillStyle = "#1e293b";
+        pCtx.strokeStyle = active ? "#22c55e" : "#f59e0b";
+        pCtx.lineWidth = 2;
+        pCtx.fillRect(342, 48, 84, 138);
+        pCtx.strokeRect(342, 48, 84, 138);
+
+        pCtx.fillStyle = "#06131a";
+        pCtx.fillRect(350, 58, 68, 34);
+        pCtx.fillStyle = active ? "#4ade80" : "#fbbf24";
+        pCtx.font = "bold 10px system-ui, sans-serif";
+        pCtx.fillText(active ? "CRRT STEADY" : "CRRT START", 355, 78);
+
+        // Pump wheel rotation
+        pCtx.save();
+        pCtx.translate(384, 122);
+        pCtx.rotate(active ? t * 2.5 : 0);
+        pCtx.strokeStyle = "#94a3b8";
+        pCtx.beginPath();
+        pCtx.arc(0, 0, 15, 0, Math.PI * 2);
+        pCtx.moveTo(-15, 0);
+        pCtx.lineTo(15, 0);
+        pCtx.moveTo(0, -15);
+        pCtx.lineTo(0, 15);
+        pCtx.stroke();
+        pCtx.restore();
+      }
+
+      // IC Cart when brought into room
+      if (phase === "ic_ready" || phase === "ic_running" || phase === "ic_done" || phase === "interpret") {
+        if (sc.icTarget) {
+          pCtx.fillStyle = "#082f49";
+          pCtx.strokeStyle = "#38bdf8";
+          pCtx.lineWidth = 2;
+          pCtx.fillRect(256, 56, 78, 92);
+          pCtx.strokeRect(256, 56, 78, 92);
+          pCtx.fillStyle = "#7dd3fc";
+          pCtx.font = "bold 9.5px system-ui, sans-serif";
+          pCtx.fillText("INDIRECT CAL.", 263, 73);
+          pCtx.fillStyle = "#fff";
+          pCtx.font = "bold 11px system-ui, sans-serif";
+          pCtx.fillText(phase === "ic_done" || phase === "interpret" ? `${sc.icTarget.ree} kcal` : `${icSecondsLeft}s left`, 264, 96);
+          pCtx.fillStyle = "#4ade80";
+          pCtx.font = "9px system-ui, sans-serif";
+          pCtx.fillText(phase === "ic_running" ? "Sampling..." : phase === "ic_done" || phase === "interpret" ? `RQ ${sc.icTarget.rq.toFixed(2)}` : "Ready", 264, 118);
+        }
+      }
+
+      // Bottom status strip inside canvas
+      pCtx.fillStyle = "#cbd5e1";
+      pCtx.font = "11px system-ui, sans-serif";
+      pCtx.fillText(`${v.ageLabel} • ${v.note}`, 14, h - 10);
+    }
+
+    function drawVentWaveforms(sc, t) {
+      const w = vCanvas.width, h = vCanvas.height;
+      vCtx.clearRect(0, 0, w, h);
+
+      const mode = sc.vent.wave;
+      const sweepX = ((t % 8) / 8) * w;
+      const cycle = mode === "aprv" ? 4.8 : 3.2;
+
+      const lanes = [
+        { y: h * 0.24, amp: h * 0.15, color: "#fbbf24", label: mode === "canopy" ? "SpO2 Pleth" : "Paw" },
+        { y: h * 0.54, amp: h * 0.14, color: "#38bdf8", label: mode === "canopy" ? "Canopy Flow" : "Flow" },
+        { y: h * 0.83, amp: h * 0.14, color: "#34d399", label: mode === "canopy" ? "Effort" : "Volume" }
+      ];
+
+      lanes.forEach((ln, li) => {
+        vCtx.fillStyle = ln.color;
+        vCtx.font = "600 10px system-ui, sans-serif";
+        vCtx.fillText(ln.label, 8, ln.y - ln.amp + 2);
+
+        vCtx.strokeStyle = ln.color;
+        vCtx.lineWidth = 1.8;
+        vCtx.beginPath();
+        let drawPen = false;
+
+        for (let x = 0; x < w; x += 2) {
+          const gap = (x - sweepX + w) % w;
+          if (gap < 12) { drawPen = false; continue; }
+          const tau = t - gap * (8 / w);
+          const cyc = (((tau % cycle) + cycle) % cycle) / cycle;
+
+          let val = 0;
+          if (mode === "vc_cmv") {
+            if (cyc < 0.25) val = li === 0 ? 0.2 + (cyc / 0.25) * 0.7 : li === 1 ? 0.75 : (cyc / 0.25) * 0.85;
+            else if (cyc < 0.3) val = li === 0 ? 0.65 : li === 1 ? 0 : 0.85;
+            else {
+              const e = Math.exp(-((cyc - 0.3) / 0.7) * 5);
+              val = li === 0 ? 0.2 : li === 1 ? -0.75 * e : 0.85 * e;
+            }
+          } else if (mode === "pc_cmv") {
+            if (cyc < 0.32) {
+              const i = cyc / 0.32;
+              val = li === 0 ? 0.78 : li === 1 ? 0.8 * Math.exp(-i * 1.5) : 0.85 * (1 - Math.exp(-i * 3));
+            } else {
+              const e = Math.exp(-((cyc - 0.32) / 0.68) * 5);
+              val = li === 0 ? 0.28 : li === 1 ? -0.75 * e : 0.85 * e;
+            }
+          } else if (mode === "aprv") {
+            if (cyc < 0.88) {
+              const sp = Math.sin(cyc * Math.PI * 6) * 0.08;
+              val = li === 0 ? 0.82 + sp : li === 1 ? Math.cos(cyc * Math.PI * 6) * 0.25 : 0.78 + sp;
+            } else {
+              const r = (cyc - 0.88) / 0.12;
+              val = li === 0 ? 0.12 : li === 1 ? -0.88 * (1 - r * 0.3) : 0.78 * (1 - r * 0.55);
+            }
+          } else {
+            val = li === 0 ? Math.sin(cyc * Math.PI * 8) * 0.5 : li === 1 ? Math.cos(cyc * Math.PI * 2) * 0.55 : Math.sin(cyc * Math.PI * 2) * 0.55;
+          }
+
+          const y = ln.y - val * ln.amp;
+          if (!drawPen) { vCtx.moveTo(x, y); drawPen = true; }
+          else vCtx.lineTo(x, y);
+        }
+        vCtx.stroke();
       });
     }
 
-    function renderBedsideSvg(sc) {
-      const svg = document.getElementById("bedsideSvg");
-      const v = sc.patientVisual;
+    function start60SecRun() {
+      const sc = SCENARIOS[idx];
+      if (!sc.icTarget) return;
+      clearInterval(icInterval);
+      phase = "ic_running";
+      icSecondsLeft = 60;
+      renderICPanel();
 
-      const tubeSvg = v.vented
-        ? `<path d="M115,62 C135,55 155,48 185,55" stroke="#38bdf8" stroke-width="3" fill="none"/>
-           <path d="M115,66 C135,61 155,54 185,61" stroke="#94a3b8" stroke-width="2.5" fill="none"/>`
-        : `<ellipse cx="102" cy="58" rx="34" ry="22" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-dasharray="4 3" stroke-width="2"/>
-           <text x="76" y="31" fill="#7dd3fc" font-size="10" font-weight="600">Canopy Hood Ready</text>`;
+      icInterval = setInterval(() => {
+        icSecondsLeft -= 1;
+        const progress = (60 - icSecondsLeft) / 60;
+        const jitter = Math.sin(icSecondsLeft * 0.9) * (1 - progress * 0.75);
+        liveVo2 = Math.round(sc.icTarget.vo2 + jitter * 18);
+        liveVco2 = Math.round(sc.icTarget.vco2 + jitter * 16);
+        liveRq = Number((liveVco2 / Math.max(liveVo2, 1)).toFixed(2));
+        renderICPanel();
 
-      const chestTubeSvg = v.chestTube
-        ? `<path d="M148,86 Q175,125 215,132" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
-           <rect x="215" y="114" width="34" height="44" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
-           <rect x="218" y="138" width="28" height="17" fill="rgba(239,68,68,0.45)"/>
-           <text x="213" y="109" fill="#fde68a" font-size="9">Atrium (No Air Leak)</text>`
-        : "";
-
-      const crrtSvg =
-        v.crrt !== "none"
-          ? `<rect x="272" y="24" width="72" height="128" rx="8" fill="#1e293b" stroke="${
-              v.crrt === "running" ? "#22c55e" : "#f59e0b"
-            }" stroke-width="2"/>
-             <rect x="280" y="34" width="56" height="30" rx="4" fill="#09111e"/>
-             <text x="285" y="52" fill="${
-               v.crrt === "running" ? "#4ade80" : "#fbbf24"
-             }" font-size="9.5" font-weight="700">${
-              v.crrt === "running" ? "CRRT ACTIVE" : "PRIMING..."
-            }</text>
-             <circle cx="308" cy="92" r="14" fill="none" stroke="#94a3b8" stroke-width="2"/>
-             <text x="282" y="136" fill="#cbd5e1" font-size="8.5">${
-               v.crrt === "running" ? "Heparin • 18h" : "Acidosis Start"
-             }</text>`
-          : "";
-
-      const icCartSvg =
-        stage === "ic_running" || stage === "interpret"
-          ? `<rect x="182" y="18" width="76" height="82" rx="7" fill="#082f49" stroke="#38bdf8" stroke-width="2"/>
-             <text x="191" y="36" fill="#38bdf8" font-size="9.5" font-weight="700">IC MONITOR</text>
-             <text x="191" y="52" fill="#fff" font-size="11" font-weight="700">${sc.icData.ree} kcal</text>
-             <text x="191" y="67" fill="#7dd3fc" font-size="9.5">RQ ${sc.icData.rq.toFixed(2)}</text>
-             <text x="191" y="82" fill="#4ade80" font-size="8.5">Sampling Active</text>`
-          : "";
-
-      svg.innerHTML = `
-        <!-- Bed Frame -->
-        <rect x="24" y="112" width="176" height="14" rx="4" fill="#334155"/>
-        <rect x="32" y="126" width="8" height="32" fill="#475569"/>
-        <rect x="184" y="126" width="8" height="32" fill="#475569"/>
-        <!-- Inclined Mattress & Patient -->
-        <polygon points="34,112 96,68 194,96 194,112" fill="#1e293b" stroke="#475569"/>
-        <circle cx="96" cy="58" r="13" fill="#cbd5e1"/>
-        <path d="M106,70 L176,94 L172,107 L98,84 Z" fill="#3b82f6" opacity="0.85"/>
-        ${tubeSvg}
-        ${chestTubeSvg}
-        ${crrtSvg}
-        ${icCartSvg}
-      `;
-
-      const tags = document.getElementById("equipmentTags");
-      tags.innerHTML = `<span class="eq-pill">${v.note}</span>`;
-      if (v.crrt === "running") {
-        tags.innerHTML += `<span class="eq-pill ok">CRRT Steady State (18h)</span>`;
-      } else if (v.crrt === "priming") {
-        tags.innerHTML += `<span class="eq-pill warn">CRRT Initiating Now</span>`;
-      }
+        if (icSecondsLeft <= 0) {
+          clearInterval(icInterval);
+          phase = "ic_done";
+          liveVo2 = sc.icTarget.vo2;
+          liveVco2 = sc.icTarget.vco2;
+          liveRq = sc.icTarget.rq;
+          renderICPanel();
+          renderActionCard();
+        }
+      }, 1000);
     }
 
-    function renderVent(sc) {
-      document.getElementById("ventModeBadge").textContent = sc.vent.mode;
-      waveEngine.setMode(sc.vent.waveformType);
-
-      const grid = document.getElementById("ventParams");
-      grid.innerHTML = sc.vent.params
-        .map(
-          (p) => `
-        <div class="param-box">
-          <div class="param-label">${p.label}</div>
-          <div class="param-val">${p.value}</div>
-        </div>`
-        )
-        .join("");
+    function fastForward60Sec() {
+      const sc = SCENARIOS[idx];
+      if (!sc.icTarget) return;
+      clearInterval(icInterval);
+      icSecondsLeft = 0;
+      phase = "ic_done";
+      liveVo2 = sc.icTarget.vo2;
+      liveVco2 = sc.icTarget.vco2;
+      liveRq = sc.icTarget.rq;
+      renderICPanel();
+      renderActionCard();
     }
 
-    function renderIC(sc) {
-      const badge = document.getElementById("icStateBadge");
-      const container = document.getElementById("icContainer");
+    function renderICPanel() {
+      const sc = SCENARIOS[idx];
+      const panel = document.getElementById("icPanel");
+      const tag = document.getElementById("icStatusTag");
 
-      if (stage === "assess" || !sc.icData) {
-        badge.textContent = "Standby (Outside Room)";
-        badge.style.color = "#94a3b8";
-        container.innerHTML = `
-          <div class="ic-standby">
-            <div style="font-weight:700; color:#e2e8f0; margin-bottom:6px;">Indirect Calorimeter Not Connected</div>
-            <div style="font-size:0.83rem;">Review the patient scenario, acid-base status, and ventilator waveforms below to decide if indirect calorimetry should be initiated.</div>
-          </div>
-        `;
+      if (phase === "assess" || !sc.icTarget) {
+        tag.textContent = "Standby";
+        panel.innerHTML = `<div style="color:#94a3b8; font-size:0.84rem; margin:auto; text-align:center;">
+          Calorimeter is in standby.<br/>Complete Step 1 to bring it into the room or defer testing.
+        </div>`;
         return;
       }
 
-      badge.textContent = "Active • Steady State";
-      badge.style.color = "#4ade80";
-      const d = sc.icData;
-      container.innerHTML = `
-        <div class="ic-active">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:0.78rem; color:#7dd3fc; font-weight:700;">${d.modeLabel}</span>
-            <span style="font-size:0.74rem; color:#4ade80;">● ${d.statusText}</span>
+      const pct = Math.round(((60 - icSecondsLeft) / 60) * 100);
+      const isFinal = phase === "ic_done" || phase === "interpret";
+      tag.textContent = phase === "ic_running" ? "Running (60s)" : isFinal ? "Completed" : "Ready";
+
+      panel.innerHTML = `
+        <div>
+          <div class="ic-topbar">
+            <span>${sc.icTarget.mode}</span>
+            <span class="timer-pill">${isFinal ? "00:00 DONE" : `00:${String(icSecondsLeft).padStart(2, "0")}`}</span>
           </div>
-          <div class="ic-metrics">
-            <div class="ic-metric highlight">
-              <div class="param-label">Measured REE</div>
-              <div class="ic-num">${d.ree.toLocaleString()} <span style="font-size:0.78rem; font-weight:500;">kcal/d</span></div>
-              <div class="ic-sub">Weir Equation</div>
-            </div>
-            <div class="ic-metric">
-              <div class="param-label">Resp. Quotient (RQ)</div>
-              <div class="ic-num">${d.rq.toFixed(2)}</div>
-              <div class="ic-sub">VCO₂ / VO₂</div>
-            </div>
-            <div class="ic-metric">
-              <div class="param-label">VO₂ (%CV)</div>
-              <div class="ic-num">${d.vo2} <span style="font-size:0.76rem;">mL/min</span></div>
-              <div class="ic-sub">%CV: ${d.cvVo2}%</div>
-            </div>
-            <div class="ic-metric">
-              <div class="param-label">VCO₂ (%CV)</div>
-              <div class="ic-num">${d.vco2} <span style="font-size:0.76rem;">mL/min</span></div>
-              <div class="ic-sub">%CV: ${d.cvVco2}%</div>
-            </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${isFinal ? 100 : pct}%"></div></div>
+          <div style="font-size:0.75rem; color:${isFinal ? "#4ade80" : "#bae6fd"};">
+            ${phase === "ic_ready" ? "Press Start 60s Run to begin gas sampling." : phase === "ic_running" ? `Sampling breath/canopy gas... Steady-state %CV: ${sc.icTarget.cv}` : `Steady-state complete (%CV ${sc.icTarget.cv})`}
           </div>
+        </div>
+
+        <div class="ic-readouts">
+          <div class="ic-tile ${isFinal ? "final" : ""}">
+            <div class="param-label">REE (Weir)</div>
+            <div class="ic-val">${isFinal ? sc.icTarget.ree.toLocaleString() : "--"} <span style="font-size:0.72rem;">kcal/d</span></div>
+            <div class="ic-sub">${isFinal ? "Locked" : "Awaiting 60s"}</div>
+          </div>
+          <div class="ic-tile">
+            <div class="param-label">RQ (VCO₂/VO₂)</div>
+            <div class="ic-val">${phase === "ic_ready" ? "--" : (isFinal ? sc.icTarget.rq.toFixed(2) : liveRq.toFixed(2))}</div>
+            <div class="ic-sub">Physiologic range</div>
+          </div>
+          <div class="ic-tile">
+            <div class="param-label">VO₂</div>
+            <div class="ic-val">${phase === "ic_ready" ? "--" : (isFinal ? sc.icTarget.vo2 : liveVo2)} <span style="font-size:0.72rem;">mL/m</span></div>
+            <div class="ic-sub">O₂ consumption</div>
+          </div>
+          <div class="ic-tile">
+            <div class="param-label">VCO₂</div>
+            <div class="ic-val">${phase === "ic_ready" ? "--" : (isFinal ? sc.icTarget.vco2 : liveVco2)} <span style="font-size:0.72rem;">mL/m</span></div>
+            <div class="ic-sub">CO₂ production</div>
+          </div>
+        </div>
+
+        <div>
+          ${phase === "ic_ready" ? `<button class="btn-primary" onclick="start60SecRun()">Start 60s Measurement</button>` : ""}
+          ${phase === "ic_running" ? `<button class="btn-secondary" onclick="fastForward60Sec()">Skip to End (60s)</button>` : ""}
         </div>
       `;
     }
 
-    function renderVignette(sc) {
-      const box = document.getElementById("vignetteBox");
-      box.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <h2 style="margin:0;">${sc.title}</h2>
-        </div>
-        <div class="detail-row"><strong>Patient:</strong> ${sc.vignette.demographics}</div>
-        <div class="detail-row"><strong>Clinical Status:</strong> ${sc.vignette.clinicalStatus}</div>
-        <div class="lab-strip">${sc.vignette.labs}</div>
-        <div class="detail-row"><strong>Circuit / Airway:</strong> ${sc.vignette.equipmentNote}</div>
+    function renderVignette() {
+      const sc = SCENARIOS[idx];
+      document.getElementById("vignetteCard").innerHTML = `
+        <h2>${sc.title}</h2>
+        <div class="row"><strong>Scenario:</strong> ${sc.vignette}</div>
+        <div class="lab-box">${sc.labs}</div>
+        <div class="row"><strong>Airway / Circuit / Lines:</strong> ${sc.circuit}</div>
       `;
     }
 
-    function renderInteraction(sc) {
-      const box = document.getElementById("interactionBox");
+    function renderActionCard() {
+      const sc = SCENARIOS[idx];
+      const box = document.getElementById("actionCard");
 
-      if (stage === "assess") {
-        let html = `<h2>Step 1: Clinical Readiness &amp; Indication</h2>
-          <p style="font-size:0.9rem; color:#cbd5e1;">${sc.decision.prompt}</p>`;
-
-        sc.decision.options.forEach((opt, i) => {
-          let cls = "option-btn";
-          if (decisionFeedback && decisionFeedback.selectedIdx === i) {
-            cls += opt.correct ? " selected-correct" : " selected-wrong";
-          }
-          html += `<button class="${cls}" onclick="handleDecision(${i})">${opt.label}</button>`;
+      if (phase === "assess") {
+        let h = `<h2>Step 1: Clinical Indication</h2><p style="font-size:0.88rem; margin-top:0;">${sc.decisionPrompt}</p>`;
+        sc.decisionOptions.forEach((o, i) => {
+          const cls = decState && decState.i === i ? (o.ok ? "ok" : "err") : "";
+          h += `<button class="opt-btn ${cls}" onclick="pickDecision(${i})">${o.label}</button>`;
         });
-
-        if (decisionFeedback) {
-          html += `<div class="feedback-banner ${decisionFeedback.correct ? "ok" : "err"}">${decisionFeedback.text}</div>`;
-          if (decisionFeedback.correct) {
-            const btnLabel = sc.decision.shouldRunIC
-              ? "Bring Indirect Calorimeter to Bedside →"
-              : "Proceed to Interpretation Question →";
-            html += `<button class="primary-btn" onclick="advanceToNextStage()">${btnLabel}</button>`;
+        if (decState) {
+          h += `<div class="feedback ${decState.ok ? "ok" : "err"}">${decState.fb}</div>`;
+          if (decState.ok) {
+            h += sc.canRunIC
+              ? `<button class="btn-primary" onclick="bringInIC()">Bring Indirect Calorimeter to Bedside →</button>`
+              : `<button class="btn-primary" onclick="goToQuestion()">Continue to Interpretation Question →</button>`;
           }
         }
-        box.innerHTML = html;
+        box.innerHTML = h;
         return;
       }
 
-      // Stage: ic_running or interpret
-      const q = sc.postQuestions[0];
-      let html = `<h2>Step 2: Interpretation &amp; Clinical Application</h2>
-        <p style="font-size:0.9rem; color:#e2e8f0; font-weight:600;">${q.question}</p>`;
+      if (phase === "ic_ready" || phase === "ic_running") {
+        box.innerHTML = `<h2>Step 1B: 60-Second Calorimeter Run</h2>
+          <p style="font-size:0.88rem; color:#cbd5e1;">Use the <strong>Indirect Calorimeter</strong> monitor on the right to run the 60-second acquisition and observe the live $\\dot{V}O_2$, $\\dot{V}CO_2$, and RQ updates.</p>
+          <p style="font-size:0.82rem; color:#94a3b8;">Once the 60-second window finishes, interpretation questions will unlock here.</p>`;
+        return;
+      }
 
-      q.options.forEach((opt, i) => {
-        let cls = "option-btn";
-        if (postAnswerState && postAnswerState.selectedIdx === i) {
-          cls += opt.correct ? " selected-correct" : " selected-wrong";
-        }
-        html += `<button class="${cls}" onclick="handlePostQuestion(${i})">${opt.text}</button>`;
+      // ic_done or interpret
+      let h = `<h2>Step 2: Interpretation &amp; Application</h2>
+        <p style="font-size:0.9rem; font-weight:600; margin-top:0;">${sc.question}</p>`;
+      sc.qOptions.forEach((o, i) => {
+        const cls = qState && qState.i === i ? (o.ok ? "ok" : "err") : "";
+        h += `<button class="opt-btn ${cls}" onclick="pickQuestion(${i})">${o.text}</button>`;
       });
-
-      if (postAnswerState) {
-        html += `<div class="feedback-banner ${postAnswerState.correct ? "ok" : "err"}">${postAnswerState.rationale}</div>`;
-        if (postAnswerState.correct && currentIdx < SCENARIOS.length - 1) {
-          html += `<button class="primary-btn" onclick="loadScenario(${currentIdx + 1})">Next Patient Scenario →</button>`;
+      if (qState) {
+        h += `<div class="feedback ${qState.ok ? "ok" : "err"}">${qState.rat}</div>`;
+        if (qState.ok && idx < SCENARIOS.length - 1) {
+          h += `<button class="btn-primary" onclick="selectCase(${idx + 1})">Next Scenario →</button>`;
         }
       }
-      box.innerHTML = html;
+      box.innerHTML = h;
     }
 
-    function handleDecision(optIdx) {
-      const sc = SCENARIOS[currentIdx];
-      const chosen = sc.decision.options[optIdx];
-      decisionFeedback = {
-        selectedIdx: optIdx,
-        correct: chosen.correct,
-        text: chosen.feedback
-      };
-      renderInteraction(sc);
+    function pickDecision(i) {
+      const o = SCENARIOS[idx].decisionOptions[i];
+      decState = { i, ok: o.ok, fb: o.fb };
+      renderActionCard();
     }
 
-    function advanceToNextStage() {
-      const sc = SCENARIOS[currentIdx];
-      stage = sc.decision.shouldRunIC ? "ic_running" : "interpret";
-      renderBedsideSvg(sc);
-      renderIC(sc);
-      renderInteraction(sc);
+    function bringInIC() {
+      phase = "ic_ready";
+      renderICPanel();
+      renderActionCard();
     }
 
-    function handlePostQuestion(optIdx) {
-      const sc = SCENARIOS[currentIdx];
-      const chosen = sc.postQuestions[0].options[optIdx];
-      postAnswerState = {
-        selectedIdx: optIdx,
-        correct: chosen.correct,
-        rationale: chosen.rationale
-      };
-      renderInteraction(sc);
+    function goToQuestion() {
+      phase = "interpret";
+      renderActionCard();
     }
 
-    function loadScenario(idx) {
-      currentIdx = idx;
-      stage = "assess";
-      decisionFeedback = null;
-      postAnswerState = null;
+    function pickQuestion(i) {
+      const o = SCENARIOS[idx].qOptions[i];
+      qState = { i, ok: o.ok, rat: o.rat };
+      renderActionCard();
+    }
+
+    function selectCase(i) {
+      clearInterval(icInterval);
+      idx = i;
+      phase = "assess";
+      decState = null;
+      qState = null;
+      icSecondsLeft = 60;
 
       const sc = SCENARIOS[idx];
-      document.getElementById("headerBadge").textContent = `Scenario ${idx + 1} of ${SCENARIOS.length}`;
-      document.getElementById("patientBadge").textContent = sc.badge;
+      document.getElementById("caseCounter").textContent = `Scenario ${idx + 1} of ${SCENARIOS.length}`;
+      document.getElementById("sceneTag").textContent = sc.sceneTag;
+      document.getElementById("ventModeTag").textContent = sc.vent.mode;
+      document.getElementById("ventParams").innerHTML = sc.vent.params.map(p =>
+        `<div class="param-box"><div class="param-label">${p.l}</div><div class="param-val">${p.v}</div></div>`
+      ).join("");
 
       renderTabs();
-      renderBedsideSvg(sc);
-      renderVent(sc);
-      renderIC(sc);
-      renderVignette(sc);
-      renderInteraction(sc);
+      renderICPanel();
+      renderVignette();
+      renderActionCard();
     }
 
-    loadScenario(0);
+    let lastFrame = 0;
+    function tick(ts) {
+      if (!lastFrame) lastFrame = ts;
+      animT += (ts - lastFrame) / 1000;
+      lastFrame = ts;
+      drawPatientScene(SCENARIOS[idx], animT);
+      drawVentWaveforms(SCENARIOS[idx], animT);
+      requestAnimationFrame(tick);
+    }
+
+    selectCase(0);
+    requestAnimationFrame(tick);
   </script>
 </body>
 </html>
