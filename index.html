@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ICU Indirect Calorimetry Bedside Simulator</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    header h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      color: #fff;
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .scenario-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: #fff; border-color: var(--accent); }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Bedside ICU Room Grid */
+    .icu-room {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 1024px) {
+      .icu-room { grid-template-columns: 1fr; }
+    }
+    .monitor-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Bedside Visual Scene */
+    .room-canvas {
+      background: linear-gradient(180deg, #0b1324 0%, #162238 100%);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .equipment-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .eq-pill {
+      font-size: 0.76rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .eq-pill.warn { border-color: var(--amber); color: #fde68a; }
+    .eq-pill.ok { border-color: var(--green); color: #bbf7d0; }
+
+    /* Ventilator Monitor */
+    canvas#ventCanvas {
+      width: 100%;
+      height: 195px;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      display: block;
+    }
+    .param-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .param-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+    .param-label { font-size: 0.7rem; color: var(--muted); }
+    .param-val { font-size: 0.88rem; font-weight: 700; color: #fff; }
+
+    /* Indirect Calorimeter Panel */
+    .ic-standby {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: var(--panel-alt);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      color: var(--muted);
+    }
+    .ic-active {
+      background: #071318;
+      border: 1px solid #0ea5e9;
+      border-radius: 10px;
+      padding: 12px;
+      animation: slideIn 0.35s ease-out;
+    }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .ic-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .ic-metric {
+      background: #0f1f26;
+      border: 1px solid #164e63;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .ic-metric.highlight {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.1);
+    }
+    .ic-num { font-size: 1.25rem; font-weight: 800; color: #fff; }
+    .ic-sub { font-size: 0.74rem; color: #7dd3fc; }
+
+    /* Clinical Vignette & Interactive Stages */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) {
+      .workflow-grid { grid-template-columns: 1fr; }
+    }
+    .clinical-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .clinical-box h2 {
+      font-size: 1.05rem;
+      margin: 0 0 10px;
+      color: #fff;
+    }
+    .detail-row {
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+    .detail-row strong { color: var(--accent); }
+    .lab-strip {
+      background: var(--panel-alt);
+      border-left: 3px solid var(--amber);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      margin: 10px 0;
+    }
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: border-color 0.15s;
+    }
+    .option-btn:hover { border-color: var(--accent); }
+    .option-btn.selected-correct {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.14);
+    }
+    .option-btn.selected-wrong {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.14);
+    }
+    .feedback-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+    }
+    .feedback-banner.ok {
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid var(--green);
+      color: #dcfce7;
+    }
+    .feedback-banner.err {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--red);
+      color: #fee2e2;
+    }
+    .primary-btn {
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+    .primary-btn:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div>
+        <h1>Critical Care Indirect Calorimetry Bedside Simulator</h1>
+        <p>Evaluate clinical readiness, bedside equipment, and ventilator waveforms before initiating metabolic monitoring.</p>
+      </div>
+      <span class="badge" id="headerBadge">Scenario 1 of 6</span>
+    </header>
+
+    <div class="scenario-tabs" id="scenarioTabs"></div>
+
+    <!-- Top Row: Bedside Scene + Ventilator + Indirect Calorimeter -->
+    <div class="icu-room">
+      <!-- 1. Patient & Bedside Environment -->
+      <div class="monitor-card">
+        <div class="card-header">
+          <span class="card-title">1. Bedside Environment</span>
+          <span class="badge" id="patientBadge">ICU Bed 04</span>
+        </div>
+        <div class="room-canvas">
+          <svg id="bedsideSvg" viewBox="0 0 360 175" width="100%" height="175" aria-label="ICU patient bedside illustration"></svg>
+          <div class="equipment-tags" id="equipmentTags"></div>
+        </div>
+      </div>
+
+      <!-- 2. Ventilator / Respiratory Monitor -->
+      <div class="monitor-card">
+        <div class="card-header">
+          <span class="card-title">2. Ventilator &amp; Scalars</span>
+          <span class="badge" id="ventModeBadge">VC-CMV</span>
+        </div>
+        <canvas id="ventCanvas" width="380" height="195"></canvas>
+        <div class="param-grid" id="ventParams"></div>
+      </div>
+
+      <!-- 3. Indirect Calorimeter -->
+      <div class="monitor-card">
+        <div class="card-header">
+          <span class="card-title">3. Indirect Calorimeter</span>
+          <span class="badge" id="icStateBadge">Standby (Outside Room)</span>
+        </div>
+        <div id="icContainer"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Patient Scenario & Interactive Decision / Interpretation -->
+    <div class="workflow-grid">
+      <div class="clinical-box" id="vignetteBox"></div>
+      <div class="clinical-box" id="interactionBox"></div>
+    </div>
+  </div>
+
+  <script src="scenarios.js"></script>
+  <script src="waveforms.js"></script>
+  <script>
+    let currentIdx = 0;
+    let stage = "assess"; // "assess" | "ic_running" | "interpret"
+    let decisionFeedback = null;
+    let postAnswerState = null;
+
+    const waveEngine = new VentilatorWaveformEngine("ventCanvas");
+    waveEngine.start();
+
+    function renderTabs() {
+      const container = document.getElementById("scenarioTabs");
+      container.innerHTML = "";
+      SCENARIOS.forEach((sc, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (idx === currentIdx ? " active" : "");
+        btn.textContent = sc.tabTitle;
+        btn.onclick = () => loadScenario(idx);
+        container.appendChild(btn);
+      });
+    }
+
+    function renderBedsideSvg(sc) {
+      const svg = document.getElementById("bedsideSvg");
+      const v = sc.patientVisual;
+
+      const tubeSvg = v.vented
+        ? `<path d="M115,62 C135,55 155,48 185,55" stroke="#38bdf8" stroke-width="3" fill="none"/>
+           <path d="M115,66 C135,61 155,54 185,61" stroke="#94a3b8" stroke-width="2.5" fill="none"/>`
+        : `<ellipse cx="102" cy="58" rx="34" ry="22" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-dasharray="4 3" stroke-width="2"/>
+           <text x="76" y="31" fill="#7dd3fc" font-size="10" font-weight="600">Canopy Hood Ready</text>`;
+
+      const chestTubeSvg = v.chestTube
+        ? `<path d="M148,86 Q175,125 215,132" stroke="#f59e0b" stroke-width="2.5" fill="none"/>
+           <rect x="215" y="114" width="34" height="44" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+           <rect x="218" y="138" width="28" height="17" fill="rgba(239,68,68,0.45)"/>
+           <text x="213" y="109" fill="#fde68a" font-size="9">Atrium (No Air Leak)</text>`
+        : "";
+
+      const crrtSvg =
+        v.crrt !== "none"
+          ? `<rect x="272" y="24" width="72" height="128" rx="8" fill="#1e293b" stroke="${
+              v.crrt === "running" ? "#22c55e" : "#f59e0b"
+            }" stroke-width="2"/>
+             <rect x="280" y="34" width="56" height="30" rx="4" fill="#09111e"/>
+             <text x="285" y="52" fill="${
+               v.crrt === "running" ? "#4ade80" : "#fbbf24"
+             }" font-size="9.5" font-weight="700">${
+              v.crrt === "running" ? "CRRT ACTIVE" : "PRIMING..."
+            }</text>
+             <circle cx="308" cy="92" r="14" fill="none" stroke="#94a3b8" stroke-width="2"/>
+             <text x="282" y="136" fill="#cbd5e1" font-size="8.5">${
+               v.crrt === "running" ? "Heparin • 18h" : "Acidosis Start"
+             }</text>`
+          : "";
+
+      const icCartSvg =
+        stage === "ic_running" || stage === "interpret"
+          ? `<rect x="182" y="18" width="76" height="82" rx="7" fill="#082f49" stroke="#38bdf8" stroke-width="2"/>
+             <text x="191" y="36" fill="#38bdf8" font-size="9.5" font-weight="700">IC MONITOR</text>
+             <text x="191" y="52" fill="#fff" font-size="11" font-weight="700">${sc.icData.ree} kcal</text>
+             <text x="191" y="67" fill="#7dd3fc" font-size="9.5">RQ ${sc.icData.rq.toFixed(2)}</text>
+             <text x="191" y="82" fill="#4ade80" font-size="8.5">Sampling Active</text>`
+          : "";
+
+      svg.innerHTML = `
+        <!-- Bed Frame -->
+        <rect x="24" y="112" width="176" height="14" rx="4" fill="#334155"/>
+        <rect x="32" y="126" width="8" height="32" fill="#475569"/>
+        <rect x="184" y="126" width="8" height="32" fill="#475569"/>
+        <!-- Inclined Mattress & Patient -->
+        <polygon points="34,112 96,68 194,96 194,112" fill="#1e293b" stroke="#475569"/>
+        <circle cx="96" cy="58" r="13" fill="#cbd5e1"/>
+        <path d="M106,70 L176,94 L172,107 L98,84 Z" fill="#3b82f6" opacity="0.85"/>
+        ${tubeSvg}
+        ${chestTubeSvg}
+        ${crrtSvg}
+        ${icCartSvg}
+      `;
+
+      const tags = document.getElementById("equipmentTags");
+      tags.innerHTML = `<span class="eq-pill">${v.note}</span>`;
+      if (v.crrt === "running") {
+        tags.innerHTML += `<span class="eq-pill ok">CRRT Steady State (18h)</span>`;
+      } else if (v.crrt === "priming") {
+        tags.innerHTML += `<span class="eq-pill warn">CRRT Initiating Now</span>`;
+      }
+    }
+
+    function renderVent(sc) {
+      document.getElementById("ventModeBadge").textContent = sc.vent.mode;
+      waveEngine.setMode(sc.vent.waveformType);
+
+      const grid = document.getElementById("ventParams");
+      grid.innerHTML = sc.vent.params
+        .map(
+          (p) => `
+        <div class="param-box">
+          <div class="param-label">${p.label}</div>
+          <div class="param-val">${p.value}</div>
+        </div>`
+        )
+        .join("");
+    }
+
+    function renderIC(sc) {
+      const badge = document.getElementById("icStateBadge");
+      const container = document.getElementById("icContainer");
+
+      if (stage === "assess" || !sc.icData) {
+        badge.textContent = "Standby (Outside Room)";
+        badge.style.color = "#94a3b8";
+        container.innerHTML = `
+          <div class="ic-standby">
+            <div style="font-weight:700; color:#e2e8f0; margin-bottom:6px;">Indirect Calorimeter Not Connected</div>
+            <div style="font-size:0.83rem;">Review the patient scenario, acid-base status, and ventilator waveforms below to decide if indirect calorimetry should be initiated.</div>
+          </div>
+        `;
+        return;
+      }
+
+      badge.textContent = "Active • Steady State";
+      badge.style.color = "#4ade80";
+      const d = sc.icData;
+      container.innerHTML = `
+        <div class="ic-active">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.78rem; color:#7dd3fc; font-weight:700;">${d.modeLabel}</span>
+            <span style="font-size:0.74rem; color:#4ade80;">● ${d.statusText}</span>
+          </div>
+          <div class="ic-metrics">
+            <div class="ic-metric highlight">
+              <div class="param-label">Measured REE</div>
+              <div class="ic-num">${d.ree.toLocaleString()} <span style="font-size:0.78rem; font-weight:500;">kcal/d</span></div>
+              <div class="ic-sub">Weir Equation</div>
+            </div>
+            <div class="ic-metric">
+              <div class="param-label">Resp. Quotient (RQ)</div>
+              <div class="ic-num">${d.rq.toFixed(2)}</div>
+              <div class="ic-sub">VCO₂ / VO₂</div>
+            </div>
+            <div class="ic-metric">
+              <div class="param-label">VO₂ (%CV)</div>
+              <div class="ic-num">${d.vo2} <span style="font-size:0.76rem;">mL/min</span></div>
+              <div class="ic-sub">%CV: ${d.cvVo2}%</div>
+            </div>
+            <div class="ic-metric">
+              <div class="param-label">VCO₂ (%CV)</div>
+              <div class="ic-num">${d.vco2} <span style="font-size:0.76rem;">mL/min</span></div>
+              <div class="ic-sub">%CV: ${d.cvVco2}%</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderVignette(sc) {
+      const box = document.getElementById("vignetteBox");
+      box.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h2 style="margin:0;">${sc.title}</h2>
+        </div>
+        <div class="detail-row"><strong>Patient:</strong> ${sc.vignette.demographics}</div>
+        <div class="detail-row"><strong>Clinical Status:</strong> ${sc.vignette.clinicalStatus}</div>
+        <div class="lab-strip">${sc.vignette.labs}</div>
+        <div class="detail-row"><strong>Circuit / Airway:</strong> ${sc.vignette.equipmentNote}</div>
+      `;
+    }
+
+    function renderInteraction(sc) {
+      const box = document.getElementById("interactionBox");
+
+      if (stage === "assess") {
+        let html = `<h2>Step 1: Clinical Readiness &amp; Indication</h2>
+          <p style="font-size:0.9rem; color:#cbd5e1;">${sc.decision.prompt}</p>`;
+
+        sc.decision.options.forEach((opt, i) => {
+          let cls = "option-btn";
+          if (decisionFeedback && decisionFeedback.selectedIdx === i) {
+            cls += opt.correct ? " selected-correct" : " selected-wrong";
+          }
+          html += `<button class="${cls}" onclick="handleDecision(${i})">${opt.label}</button>`;
+        });
+
+        if (decisionFeedback) {
+          html += `<div class="feedback-banner ${decisionFeedback.correct ? "ok" : "err"}">${decisionFeedback.text}</div>`;
+          if (decisionFeedback.correct) {
+            const btnLabel = sc.decision.shouldRunIC
+              ? "Bring Indirect Calorimeter to Bedside →"
+              : "Proceed to Interpretation Question →";
+            html += `<button class="primary-btn" onclick="advanceToNextStage()">${btnLabel}</button>`;
+          }
+        }
+        box.innerHTML = html;
+        return;
+      }
+
+      // Stage: ic_running or interpret
+      const q = sc.postQuestions[0];
+      let html = `<h2>Step 2: Interpretation &amp; Clinical Application</h2>
+        <p style="font-size:0.9rem; color:#e2e8f0; font-weight:600;">${q.question}</p>`;
+
+      q.options.forEach((opt, i) => {
+        let cls = "option-btn";
+        if (postAnswerState && postAnswerState.selectedIdx === i) {
+          cls += opt.correct ? " selected-correct" : " selected-wrong";
+        }
+        html += `<button class="${cls}" onclick="handlePostQuestion(${i})">${opt.text}</button>`;
+      });
+
+      if (postAnswerState) {
+        html += `<div class="feedback-banner ${postAnswerState.correct ? "ok" : "err"}">${postAnswerState.rationale}</div>`;
+        if (postAnswerState.correct && currentIdx < SCENARIOS.length - 1) {
+          html += `<button class="primary-btn" onclick="loadScenario(${currentIdx + 1})">Next Patient Scenario →</button>`;
+        }
+      }
+      box.innerHTML = html;
+    }
+
+    function handleDecision(optIdx) {
+      const sc = SCENARIOS[currentIdx];
+      const chosen = sc.decision.options[optIdx];
+      decisionFeedback = {
+        selectedIdx: optIdx,
+        correct: chosen.correct,
+        text: chosen.feedback
+      };
+      renderInteraction(sc);
+    }
+
+    function advanceToNextStage() {
+      const sc = SCENARIOS[currentIdx];
+      stage = sc.decision.shouldRunIC ? "ic_running" : "interpret";
+      renderBedsideSvg(sc);
+      renderIC(sc);
+      renderInteraction(sc);
+    }
+
+    function handlePostQuestion(optIdx) {
+      const sc = SCENARIOS[currentIdx];
+      const chosen = sc.postQuestions[0].options[optIdx];
+      postAnswerState = {
+        selectedIdx: optIdx,
+        correct: chosen.correct,
+        rationale: chosen.rationale
+      };
+      renderInteraction(sc);
+    }
+
+    function loadScenario(idx) {
+      currentIdx = idx;
+      stage = "assess";
+      decisionFeedback = null;
+      postAnswerState = null;
+
+      const sc = SCENARIOS[idx];
+      document.getElementById("headerBadge").textContent = `Scenario ${idx + 1} of ${SCENARIOS.length}`;
+      document.getElementById("patientBadge").textContent = sc.badge;
+
+      renderTabs();
+      renderBedsideSvg(sc);
+      renderVent(sc);
+      renderIC(sc);
+      renderVignette(sc);
+      renderInteraction(sc);
+    }
+
+    loadScenario(0);
+  </script>
+</body>
+</html>
