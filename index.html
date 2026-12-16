@@ -1,4 +1,3 @@
-HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -109,7 +108,6 @@ HTML
       color: var(--accent);
     }
 
-    /* Bedside Patient & Circuit Stage */
     .bedside-stage {
       position: relative;
       background: var(--panel-dark);
@@ -428,9 +426,9 @@ HTML
           label: "78F", note: "EN @ 55% goal • Vent rate ↑ 45m ago",
           defaultExpr: "neutral",
           images: {
-            neutral: "images/case1_neutral.png",
-            grimace: "images/case1_grimace.png",
-            calm: "images/case1_calm.png"
+            neutral: "images/case1_neutral.jpg",
+            grimace: "images/case1_grimace.jpg",
+            calm: "images/case1_calm.jpg"
           }
         },
         vignette: "78-year-old female (58 kg, BMI 21.5 kg/m²), ICU Day 4 s/p emergency laparotomy for ischemic bowel; PMH COPD and CKD Stage 3. Hemodynamically stable off vasopressors. Continuous enteral feeding running at 55% of estimated goal for 14h.",
@@ -468,9 +466,9 @@ HTML
           label: "54M", note: "Right chest tube: fluid drain, 0 bubbling",
           defaultExpr: "neutral",
           images: {
-            neutral: "images/case2_neutral.png",
-            grimace: "images/case2_grimace.png",
-            calm: "images/case2_calm.png"
+            neutral: "images/case2_neutral.jpg",
+            grimace: "images/case2_grimace.jpg",
+            calm: "images/case2_calm.jpg"
           }
         },
         vignette: "54-year-old male (76 kg), POD #3 s/p bilateral lung transplant for IPF. Low-dose norepinephrine (0.03 mcg/kg/min), on high-dose methylprednisolone and tacrolimus.",
@@ -508,9 +506,9 @@ HTML
           label: "16F", note: "Spontaneous breaths on P-high • Dexmedetomidine",
           defaultExpr: "calm",
           images: {
-            calm: "images/case3_calm.png",
-            grimace: "images/case3_grimace.png",
-            neutral: "images/case3_neutral.png"
+            calm: "images/case3_calm.jpg",
+            grimace: "images/case3_grimace.jpg",
+            neutral: "images/case3_neutral.jpg"
           }
         },
         vignette: "16-year-old female (62 kg, 168 cm), ICU Day 5 with influenza-associated pneumonia/ARDS on APRV, breathing spontaneously atop P-high on dexmedetomidine.",
@@ -548,9 +546,9 @@ HTML
           label: "61M", note: "CVVHDF steady 18h • Heparin anticoagulation",
           defaultExpr: "neutral",
           images: {
-            neutral: "images/case4a_neutral.png",
-            grimace: "images/case4a_grimace.png",
-            calm: "images/case4a_calm.png"
+            neutral: "images/case4a_neutral.jpg",
+            grimace: "images/case4a_grimace.jpg",
+            calm: "images/case4a_calm.jpg"
           }
         },
         vignette: "61-year-old male (82 kg), ICU Day 6 with septic shock and AKI on CVVHDF with heparin anticoagulation. Flow rates and acid-base status have been steady for 18 hours.",
@@ -588,9 +586,9 @@ HTML
           label: "49F", note: "Priming CRRT for severe metabolic acidosis",
           defaultExpr: "grimace",
           images: {
-            grimace: "images/case4b_grimace.png",
-            neutral: "images/case4b_neutral.png",
-            calm: "images/case4b_calm.png"
+            grimace: "images/case4b_grimace.jpg",
+            neutral: "images/case4b_neutral.jpg",
+            calm: "images/case4b_calm.jpg"
           }
         },
         vignette: "49-year-old female (68 kg), ICU Day 1 with acute liver failure and severe lactic acidosis. CRRT is priming at bedside to start in 10 minutes to correct acidosis.",
@@ -628,9 +626,9 @@ HTML
           label: "67M", note: "Room air (SpO₂ 97%) • Canopy hood",
           defaultExpr: "neutral",
           images: {
-            neutral: "images/case5_neutral.png",
-            grimace: "images/case5_grimace.png",
-            calm: "images/case5_calm.png"
+            neutral: "images/case5_neutral.jpg",
+            grimace: "images/case5_grimace.jpg",
+            calm: "images/case5_calm.jpg"
           }
         },
         vignette: "67-year-old male (68 kg), step-down unit recovering from necrotizing pancreatitis with weight loss; calm, resting supine on room air.",
@@ -728,7 +726,6 @@ HTML
       renderExpressionUI(SCENARIOS[idx]);
     }
 
-    // Connects ETT/airway cleanly to the Ventilator console (and IC when active)
     function renderCircuitDiagram(sc) {
       const svg = document.getElementById("circuitSvg");
       if (!svg) return;
@@ -738,14 +735,11 @@ HTML
       let markup = "";
 
       if (v.vented) {
-        // Airway port on left (x=14, y=58) connected directly to Ventilator unit on right (x=156, y=34)
         markup += `
           <rect x="6" y="48" width="18" height="20" rx="4" fill="#334155" stroke="#94a3b8"/>
           <text x="6" y="42" fill="#cbd5e1" font-size="8.5" font-weight="600">ETT</text>
-          <!-- Insp & Exp circuit hoses anchored to ventilator ports -->
           <path d="M24,54 C68,26 112,26 156,52" fill="none" stroke="#38bdf8" stroke-width="3"/>
           <path d="M24,62 C68,88 112,88 156,70" fill="none" stroke="#64748b" stroke-width="2.5"/>
-          <!-- Ventilator Console -->
           <rect x="156" y="24" width="96" height="84" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
           <rect x="163" y="31" width="82" height="44" rx="4" fill="#09111e"/>
           <text x="169" y="47" fill="#38bdf8" font-size="8.5" font-weight="700">VENTILATOR</text>
@@ -793,7 +787,6 @@ HTML
 
     function updateVentReadouts(sc, t) {
       const v = sc.vent;
-      // Smooth low-amplitude drift without sharp per-breath jumping
       const w1 = Math.sin(t * 0.65);
       const w2 = Math.cos(t * 0.5);
 
@@ -820,14 +813,14 @@ HTML
       return { vt, rr: Number(rr.toFixed(1)), ve: Number(ve) };
     }
 
-    // Smooth Flow & Volume waveforms with zero reference/grid lines and no jumping
-    function drawVentWaveforms(sc, t, liveVent) {
+    // Fixed cycle from baseline rate so waveforms never jump when numeric RR drifts or buttons are clicked
+    function drawVentWaveforms(sc, t) {
       if (!vCtx || !vCanvas) return;
       const w = vCanvas.width, h = vCanvas.height;
       vCtx.clearRect(0, 0, w, h);
 
       const mode = sc.vent.wave;
-      const cycle = Math.max(2.0, 60 / Math.max(liveVent.rr, 8));
+      const cycle = Math.max(2.0, 60 / Math.max(sc.vent.rrBase, 8));
       const timeSpan = 8.0;
 
       const lanes = [
@@ -1142,7 +1135,7 @@ HTML
         lastParamUpdate = animT;
       }
 
-      drawVentWaveforms(sc, animT, currentLiveVent);
+      drawVentWaveforms(sc, animT);
       requestAnimationFrame(tick);
     }
 
@@ -1151,4 +1144,3 @@ HTML
   </script>
 </body>
 </html>
-      
