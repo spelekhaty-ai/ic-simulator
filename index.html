@@ -132,7 +132,6 @@
     .param-label { font-size: 0.68rem; color: var(--muted); }
     .param-val { font-size: 0.85rem; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
 
-    /* Indirect Calorimeter UI */
     .ic-ui {
       background: #06131a;
       border: 1px solid #0e7490;
@@ -306,7 +305,7 @@
 
       <div class="card">
         <div class="card-header">
-          <span class="card-title">2. Ventilator &amp; Waveforms</span>
+          <span class="card-title">2. Ventilator (Flow &amp; Volume)</span>
           <span class="badge" id="ventModeTag">VC-CMV</span>
         </div>
         <canvas id="ventCanvas" class="screen" width="380" height="175"></canvas>
@@ -525,7 +524,7 @@
     ];
 
     let idx = 0;
-    let phase = "assess"; // "assess" | "ic_ready" | "ic_running" | "ic_done" | "interpret"
+    let phase = "assess";
     let decState = null;
     let qState = null;
     let icSecondsLeft = 60;
@@ -533,14 +532,16 @@
     let liveVo2 = 0, liveVco2 = 0, liveRq = 0, liveRr = 0, liveVe = 0, liveFiO2 = 0, liveFeO2 = 0;
     let animT = 0;
     let lastParamUpdate = 0;
+    let currentLiveVent = { vt: 420, rr: 18, ve: 7.6 };
 
     const pCanvas = document.getElementById("patientCanvas");
-    const pCtx = pCanvas.getContext("2d");
+    const pCtx = pCanvas ? pCanvas.getContext("2d") : null;
     const vCanvas = document.getElementById("ventCanvas");
-    const vCtx = vCanvas.getContext("2d");
+    const vCtx = vCanvas ? vCanvas.getContext("2d") : null;
 
     function renderTabs() {
       const el = document.getElementById("tabs");
+      if (!el) return;
       el.innerHTML = SCENARIOS.map((s, i) =>
         `<button class="tab-btn ${i === idx ? "active" : ""}" onclick="selectCase(${i})">${s.tab}</button>`
       ).join("");
@@ -564,9 +565,12 @@
         v.extra
       ];
 
-      document.getElementById("ventParams").innerHTML = items.map(p =>
-        `<div class="param-box"><div class="param-label">${p.l}</div><div class="param-val">${p.v}</div></div>`
-      ).join("");
+      const grid = document.getElementById("ventParams");
+      if (grid) {
+        grid.innerHTML = items.map(p =>
+          `<div class="param-box"><div class="param-label">${p.l}</div><div class="param-val">${p.v}</div></div>`
+        ).join("");
+      }
 
       return { vt, rr: Number(rr.toFixed(1)), ve: Number(ve) };
     }
@@ -598,9 +602,535 @@
       ctx.ellipse(82, 118, 20, 8, 0.2, 0, Math.PI * 2);
       ctx.fill();
 
-      // Human head profile (facing right toward foot/ventilator)
+      // Human head profile
       const skin = "#e3b99c";
       const hairColor = v.hair === "silver" ? "#d1d5db" : v.hair === "gray" ? "#94a3b8" : "#3b281d";
       const hx = 94, hy = 102;
 
-      ctx.fill
+      ctx.fillStyle = skin;
+      ctx.beginPath();
+      ctx.moveTo(hx - 12, hy - 6);
+      ctx.bezierCurveTo(hx - 11, hy - 18, hx + 8, hy - 18, hx + 11, hy - 5);
+      ctx.lineTo(hx + 12, hy + 1);
+      ctx.lineTo(hx + 16, hy + 4);
+      ctx.lineTo(hx + 12, hy + 5);
+      ctx.lineTo(hx + 12, hy + 9);
+      ctx.quadraticCurveTo(hx + 7, hy + 13, hx + 1, hy + 12);
+      ctx.lineTo(hx + 3, hy + 20);
+      ctx.lineTo(hx - 9, hy + 19);
+      ctx.lineTo(hx - 10, hy + 11);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = hairColor;
+      ctx.beginPath();
+      ctx.arc(hx - 1, hy - 5, 12.5, Math.PI * 0.85, Math.PI * 1.98);
+      ctx.lineTo(hx + 9, hy - 3);
+      ctx.quadraticCurveTo(hx - 2, hy - 9, hx - 11, hy + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = "#334155";
+      ctx.beginPath();
+      ctx.arc(hx + 7, hy - 1, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#b88a6d";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(hx - 3, hy + 1, 3, -0.6, 1.1);
+      ctx.stroke();
+
+      // Torso & shoulder with chest rise
+      ctx.fillStyle = "#60a5fa";
+      ctx.beginPath();
+      ctx.moveTo(hx - 9, hy + 18);
+      ctx.quadraticCurveTo(hx + 18, hy + 18 + breath * 0.35, hx + 58, hy + 24 + breath * 0.75);
+      ctx.lineTo(hx + 76, hy + 30);
+      ctx.lineTo(hx + 74, hy + 46);
+      ctx.lineTo(hx - 4, hy + 36);
+      ctx.closePath();
+      ctx.fill();
+
+      // Arm along bed
+      ctx.strokeStyle = skin;
+      ctx.lineWidth = 7;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(hx + 6, hy + 23);
+      ctx.lineTo(hx + 28, hy + 36);
+      ctx.lineTo(hx + 56, hy + 38);
+      ctx.stroke();
+
+      // Blanket
+      ctx.fillStyle = "#0284c7";
+      ctx.beginPath();
+      ctx.moveTo(156, 130);
+      ctx.lineTo(256, 136);
+      ctx.lineTo(256, 158);
+      ctx.lineTo(156, 158);
+      ctx.closePath();
+      ctx.fill();
+
+      // Bed rail
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(112, 128, 132, 24);
+    }
+
+    function drawPatientScene(sc, t, liveVent) {
+      if (!pCtx || !pCanvas) return;
+      const w = pCanvas.width, h = pCanvas.height;
+      const v = sc.visual;
+      pCtx.clearRect(0, 0, w, h);
+
+      pCtx.fillStyle = "#0a1324";
+      pCtx.fillRect(0, 0, w, h * 0.8);
+      pCtx.fillStyle = "#111c33";
+      pCtx.fillRect(0, h * 0.8, w, h * 0.2);
+
+      // IV pole & bag
+      pCtx.strokeStyle = "#64748b";
+      pCtx.lineWidth = 2.5;
+      pCtx.beginPath();
+      pCtx.moveTo(24, 196);
+      pCtx.lineTo(24, 34);
+      pCtx.moveTo(12, 196);
+      pCtx.lineTo(36, 196);
+      pCtx.stroke();
+      pCtx.fillStyle = "rgba(56,189,248,0.22)";
+      pCtx.strokeStyle = "#38bdf8";
+      pCtx.lineWidth = 1.5;
+      pCtx.fillRect(28, 44, 16, 26);
+      pCtx.strokeRect(28, 44, 16, 26);
+      pCtx.beginPath();
+      pCtx.moveTo(36, 70);
+      pCtx.quadraticCurveTo(65, 118, 122, 138);
+      pCtx.stroke();
+
+      drawHumanPatient(pCtx, { ...v, rr: liveVent.rr }, t);
+
+      if (v.vented) {
+        pCtx.strokeStyle = "#38bdf8";
+        pCtx.lineWidth = 2.8;
+        pCtx.beginPath();
+        pCtx.moveTo(106, 107);
+        pCtx.bezierCurveTo(138, 82, 168, 80, 212, 92);
+        pCtx.stroke();
+      } else if (v.canopy) {
+        pCtx.fillStyle = "rgba(56, 189, 248, 0.14)";
+        pCtx.strokeStyle = "#38bdf8";
+        pCtx.lineWidth = 2;
+        pCtx.beginPath();
+        pCtx.ellipse(96, 105, 34, 24, 0, Math.PI, Math.PI * 2);
+        pCtx.lineTo(130, 124);
+        pCtx.lineTo(62, 124);
+        pCtx.closePath();
+        pCtx.fill();
+        pCtx.stroke();
+      }
+
+      if (v.chestTube) {
+        pCtx.strokeStyle = "#f59e0b";
+        pCtx.lineWidth = 2.5;
+        pCtx.beginPath();
+        pCtx.moveTo(138, 128);
+        pCtx.quadraticCurveTo(168, 184, 208, 184);
+        pCtx.stroke();
+
+        pCtx.fillStyle = "#0f172a";
+        pCtx.strokeStyle = "#f59e0b";
+        pCtx.lineWidth = 1.5;
+        pCtx.fillRect(208, 164, 32, 36);
+        pCtx.strokeRect(208, 164, 32, 36);
+        pCtx.fillStyle = "rgba(239, 68, 68, 0.5)";
+        pCtx.fillRect(211, 184, 26, 14);
+        pCtx.fillStyle = "#fde68a";
+        pCtx.font = "9px system-ui, sans-serif";
+        pCtx.fillText("Drain (No Leak)", 200, 158);
+      }
+
+      if (v.crrt !== "none") {
+        const active = v.crrt === "running";
+        pCtx.fillStyle = "#1e293b";
+        pCtx.strokeStyle = active ? "#22c55e" : "#f59e0b";
+        pCtx.lineWidth = 2;
+        pCtx.fillRect(352, 50, 84, 142);
+        pCtx.strokeRect(352, 50, 84, 142);
+
+        pCtx.fillStyle = "#06131a";
+        pCtx.fillRect(360, 60, 68, 34);
+        pCtx.fillStyle = active ? "#4ade80" : "#fbbf24";
+        pCtx.font = "bold 9.5px system-ui, sans-serif";
+        pCtx.fillText(active ? "CRRT STEADY" : "CRRT START", 364, 80);
+
+        pCtx.save();
+        pCtx.translate(394, 126);
+        pCtx.rotate(active ? t * 2.5 : 0);
+        pCtx.strokeStyle = "#94a3b8";
+        pCtx.beginPath();
+        pCtx.arc(0, 0, 15, 0, Math.PI * 2);
+        pCtx.moveTo(-15, 0);
+        pCtx.lineTo(15, 0);
+        pCtx.moveTo(0, -15);
+        pCtx.lineTo(0, 15);
+        pCtx.stroke();
+        pCtx.restore();
+      }
+
+      if ((phase === "ic_ready" || phase === "ic_running" || phase === "ic_done" || phase === "interpret") && sc.icTarget) {
+        pCtx.fillStyle = "#082f49";
+        pCtx.strokeStyle = "#38bdf8";
+        pCtx.lineWidth = 2;
+        pCtx.fillRect(262, 58, 80, 94);
+        pCtx.strokeRect(262, 58, 80, 94);
+        pCtx.fillStyle = "#7dd3fc";
+        pCtx.font = "bold 9px system-ui, sans-serif";
+        pCtx.fillText("INDIRECT CAL.", 268, 75);
+        pCtx.fillStyle = "#fff";
+        pCtx.font = "bold 11px system-ui, sans-serif";
+        pCtx.fillText(phase === "ic_done" || phase === "interpret" ? `${sc.icTarget.ree} kcal` : `${icSecondsLeft}s left`, 269, 98);
+        pCtx.fillStyle = "#4ade80";
+        pCtx.font = "9px system-ui, sans-serif";
+        pCtx.fillText(phase === "ic_running" ? "Sampling..." : phase === "ic_done" || phase === "interpret" ? `RQ ${sc.icTarget.rq.toFixed(2)}` : "Ready", 269, 120);
+      }
+
+      pCtx.fillStyle = "#cbd5e1";
+      pCtx.font = "11px system-ui, sans-serif";
+      pCtx.fillText(`${v.ageLabel} • ${v.note}`, 14, h - 10);
+    }
+
+    // Only Flow and Volume waveforms, with 0 reference/baseline/grid lines
+    function drawVentWaveforms(sc, t, liveVent) {
+      if (!vCtx || !vCanvas) return;
+      const w = vCanvas.width, h = vCanvas.height;
+      vCtx.clearRect(0, 0, w, h);
+
+      const mode = sc.vent.wave;
+      const sweepX = ((t % 8) / 8) * w;
+      const cycle = Math.max(1.6, 60 / Math.max(liveVent.rr, 8));
+      const jit = sc.vent.jitterScale || 0.5;
+
+      const lanes = [
+        { key: "flow", y: h * 0.30, amp: h * 0.21, color: "#38bdf8", label: mode === "canopy" ? "Canopy Flow" : "Flow" },
+        { key: "vol",  y: h * 0.74, amp: h * 0.21, color: "#34d399", label: mode === "canopy" ? "Exhaled Vol" : "Volume" }
+      ];
+
+      lanes.forEach((ln, li) => {
+        vCtx.fillStyle = ln.color;
+        vCtx.font = "600 10px system-ui, sans-serif";
+        vCtx.fillText(ln.label, 8, ln.y - ln.amp + 4);
+
+        vCtx.strokeStyle = ln.color;
+        vCtx.lineWidth = 1.9;
+        vCtx.beginPath();
+        let drawPen = false;
+
+        for (let x = 0; x < w; x += 2) {
+          const gap = (x - sweepX + w) % w;
+          if (gap < 12) { drawPen = false; continue; }
+          const tau = t - gap * (8 / w);
+          const breathIndex = Math.floor(tau / cycle);
+          const breathMod = 1 + Math.sin(breathIndex * 1.7 + li) * 0.06 * jit;
+          const cyc = (((tau % cycle) + cycle) % cycle) / cycle;
+
+          let flowVal = 0;
+          let volVal = 0;
+
+          if (mode === "vc_cmv") {
+            if (cyc < 0.25) {
+              flowVal = 0.75 * breathMod;
+              volVal = (cyc / 0.25) * 0.85 * breathMod;
+            } else if (cyc < 0.30) {
+              flowVal = 0;
+              volVal = 0.85 * breathMod;
+            } else {
+              const e = Math.exp(-((cyc - 0.30) / 0.70) * 5);
+              flowVal = -0.78 * e * breathMod;
+              volVal = 0.85 * e * breathMod;
+            }
+          } else if (mode === "pc_cmv") {
+            if (cyc < 0.32) {
+              const i = cyc / 0.32;
+              flowVal = 0.80 * Math.exp(-i * 1.5) * breathMod;
+              volVal = 0.85 * (1 - Math.exp(-i * 3)) * breathMod;
+            } else {
+              const e = Math.exp(-((cyc - 0.32) / 0.68) * 5);
+              flowVal = -0.76 * e * breathMod;
+              volVal = 0.85 * e * breathMod;
+            }
+          } else if (mode === "aprv") {
+            if (cyc < 0.88) {
+              const sp = Math.sin(cyc * Math.PI * 6 + breathIndex) * 0.09 * jit;
+              flowVal = Math.cos(cyc * Math.PI * 6) * 0.26;
+              volVal = 0.78 + sp;
+            } else {
+              const r = (cyc - 0.88) / 0.12;
+              flowVal = -0.88 * (1 - r * 0.3);
+              volVal = 0.78 * (1 - r * 0.55);
+            }
+          } else {
+            flowVal = Math.cos(cyc * Math.PI * 2) * 0.58 * breathMod;
+            volVal = Math.sin(cyc * Math.PI * 2) * 0.58 * breathMod;
+          }
+
+          const sample = ln.key === "flow" ? flowVal : volVal;
+          const y = ln.y - sample * ln.amp;
+          if (!drawPen) { vCtx.moveTo(x, y); drawPen = true; }
+          else vCtx.lineTo(x, y);
+        }
+        vCtx.stroke();
+      });
+    }
+
+    function refreshLiveICTelemetry(sc, elapsedSec) {
+      const progress = Math.min(1, elapsedSec / 60);
+      const jitter = Math.sin(elapsedSec * 0.95) * (1 - progress * 0.72);
+      const rrJitter = Math.cos(elapsedSec * 0.75) * (sc.vent.rrVar * 0.6);
+
+      liveRr = Math.max(6, Math.round((sc.vent.rrBase + rrJitter) * 10) / 10);
+      const liveVt = Math.round(sc.vent.vtBase + jitter * sc.vent.vtVar * 0.6);
+      liveVe = Number(((liveVt * liveRr) / 1000).toFixed(1));
+      liveFiO2 = sc.vent.fiO2;
+      liveFeO2 = Number((sc.icTarget.feO2Base + jitter * 0.25).toFixed(1));
+
+      liveVo2 = Math.round(sc.icTarget.vo2 + jitter * 16);
+      liveVco2 = Math.round(sc.icTarget.vco2 + jitter * 14);
+      liveRq = Number((liveVco2 / Math.max(liveVo2, 1)).toFixed(2));
+    }
+
+    function start60SecRun() {
+      const sc = SCENARIOS[idx];
+      if (!sc.icTarget) return;
+      clearInterval(icInterval);
+      phase = "ic_running";
+      icSecondsLeft = 60;
+      refreshLiveICTelemetry(sc, 0);
+      renderICPanel();
+
+      icInterval = setInterval(() => {
+        icSecondsLeft -= 1;
+        const elapsed = 60 - icSecondsLeft;
+        refreshLiveICTelemetry(sc, elapsed);
+        renderICPanel();
+
+        if (icSecondsLeft <= 0) {
+          clearInterval(icInterval);
+          phase = "ic_done";
+          liveVo2 = sc.icTarget.vo2;
+          liveVco2 = sc.icTarget.vco2;
+          liveRq = sc.icTarget.rq;
+          liveRr = sc.vent.rrBase;
+          liveVe = Number(((sc.vent.vtBase * sc.vent.rrBase) / 1000).toFixed(1));
+          liveFiO2 = sc.vent.fiO2;
+          liveFeO2 = sc.icTarget.feO2Base;
+          renderICPanel();
+          renderActionCard();
+        }
+      }, 1000);
+    }
+
+    function fastForward60Sec() {
+      const sc = SCENARIOS[idx];
+      if (!sc.icTarget) return;
+      clearInterval(icInterval);
+      icSecondsLeft = 0;
+      phase = "ic_done";
+      liveVo2 = sc.icTarget.vo2;
+      liveVco2 = sc.icTarget.vco2;
+      liveRq = sc.icTarget.rq;
+      liveRr = sc.vent.rrBase;
+      liveVe = Number(((sc.vent.vtBase * sc.vent.rrBase) / 1000).toFixed(1));
+      liveFiO2 = sc.vent.fiO2;
+      liveFeO2 = sc.icTarget.feO2Base;
+      renderICPanel();
+      renderActionCard();
+    }
+
+    function renderICPanel() {
+      const sc = SCENARIOS[idx];
+      const panel = document.getElementById("icPanel");
+      const tag = document.getElementById("icStatusTag");
+      if (!panel || !tag) return;
+
+      if (phase === "assess" || !sc.icTarget) {
+        tag.textContent = "Standby";
+        panel.innerHTML = `<div style="color:#94a3b8; font-size:0.84rem; margin:auto; text-align:center;">
+          Calorimeter is in standby.<br/>Complete Step 1 to bring it into the room or defer testing.
+        </div>`;
+        return;
+      }
+
+      const isFinal = phase === "ic_done" || phase === "interpret";
+      const showLive = phase === "ic_running" || isFinal;
+      const pct = Math.round(((60 - icSecondsLeft) / 60) * 100);
+      tag.textContent = phase === "ic_running" ? "Running (60s)" : isFinal ? "Completed" : "Ready";
+
+      panel.innerHTML = `
+        <div>
+          <div class="ic-topbar">
+            <span>${sc.icTarget.mode}</span>
+            <span class="timer-pill">${isFinal ? "00:00 DONE" : `00:${String(icSecondsLeft).padStart(2, "0")}`}</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${isFinal ? 100 : pct}%"></div></div>
+          <div class="ic-gas-strip">
+            <div class="ic-gas-cell"><div class="ic-gas-l">RR</div><div class="ic-gas-v">${showLive ? `${liveRr.toFixed(1)}/m` : "--"}</div></div>
+            <div class="ic-gas-cell"><div class="ic-gas-l">VE</div><div class="ic-gas-v">${showLive ? `${liveVe.toFixed(1)}L` : "--"}</div></div>
+            <div class="ic-gas-cell"><div class="ic-gas-l">FiO₂</div><div class="ic-gas-v">${showLive ? liveFiO2.toFixed(2) : "--"}</div></div>
+            <div class="ic-gas-cell"><div class="ic-gas-l">FeO₂</div><div class="ic-gas-v">${showLive ? `${liveFeO2.toFixed(1)}%` : "--"}</div></div>
+          </div>
+        </div>
+
+        <div class="ic-readouts">
+          <div class="ic-tile ${isFinal ? "final" : ""}">
+            <div class="param-label">REE (Weir)</div>
+            <div class="ic-val">${isFinal ? sc.icTarget.ree.toLocaleString() : "--"} <span style="font-size:0.72rem;">kcal/d</span></div>
+            <div class="ic-sub">${isFinal ? `%CV ${sc.icTarget.cv} • Locked` : "60s window"}</div>
+          </div>
+          <div class="ic-tile">
+            <div class="param-label">RQ (VCO₂/VO₂)</div>
+            <div class="ic-val">${showLive ? (isFinal ? sc.icTarget.rq.toFixed(2) : liveRq.toFixed(2)) : "--"}</div>
+            <div class="ic-sub">Physiologic ratio</div>
+          </div>
+          <div class="ic-tile">
+            <div class="param-label">VO₂</div>
+            <div class="ic-val">${showLive ? (isFinal ? sc.icTarget.vo2 : liveVo2) : "--"} <span style="font-size:0.72rem;">mL/m</span></div>
+            <div class="ic-sub">O₂ consumption</div>
+          </div>
+          <div class="ic-tile">
+            <div class="param-label">VCO₂</div>
+            <div class="ic-val">${showLive ? (isFinal ? sc.icTarget.vco2 : liveVco2) : "--"} <span style="font-size:0.72rem;">mL/m</span></div>
+            <div class="ic-sub">CO₂ production</div>
+          </div>
+        </div>
+
+        <div>
+          ${phase === "ic_ready" ? `<button class="btn-primary" onclick="start60SecRun()">Start 60s Measurement</button>` : ""}
+          ${phase === "ic_running" ? `<button class="btn-secondary" onclick="fastForward60Sec()">Skip to End (60s)</button>` : ""}
+        </div>
+      `;
+    }
+
+    function renderVignette() {
+      const sc = SCENARIOS[idx];
+      const box = document.getElementById("vignetteCard");
+      if (!box) return;
+      box.innerHTML = `
+        <h2>${sc.title}</h2>
+        <div class="row"><strong>Scenario:</strong> ${sc.vignette}</div>
+        <div class="lab-box">${sc.labs}</div>
+        <div class="row"><strong>Airway / Circuit / Lines:</strong> ${sc.circuit}</div>
+      `;
+    }
+
+    function renderActionCard() {
+      const sc = SCENARIOS[idx];
+      const box = document.getElementById("actionCard");
+      if (!box) return;
+
+      if (phase === "assess") {
+        let h = `<h2>Step 1: Clinical Indication</h2><p style="font-size:0.88rem; margin-top:0;">${sc.decisionPrompt}</p>`;
+        sc.decisionOptions.forEach((o, i) => {
+          const cls = decState && decState.i === i ? (o.ok ? "ok" : "err") : "";
+          h += `<button class="opt-btn ${cls}" onclick="pickDecision(${i})">${o.label}</button>`;
+        });
+        if (decState) {
+          h += `<div class="feedback ${decState.ok ? "ok" : "err"}">${decState.fb}</div>`;
+          if (decState.ok) {
+            h += sc.canRunIC
+              ? `<button class="btn-primary" onclick="bringInIC()">Bring Indirect Calorimeter to Bedside →</button>`
+              : `<button class="btn-primary" onclick="goToQuestion()">Continue to Interpretation Question →</button>`;
+          }
+        }
+        box.innerHTML = h;
+        return;
+      }
+
+      if (phase === "ic_ready" || phase === "ic_running") {
+        box.innerHTML = `<h2>Step 1B: 60-Second Calorimeter Run</h2>
+          <p style="font-size:0.88rem; color:#cbd5e1;">Use the <strong>Indirect Calorimeter</strong> monitor on the right to run the 60-second acquisition and observe live <strong>RR</strong>, <strong>VE</strong>, <strong>FiO₂</strong>, <strong>FeO₂</strong>, <strong>VO₂</strong>, <strong>VCO₂</strong>, and <strong>RQ</strong> updates.</p>
+          <p style="font-size:0.82rem; color:#94a3b8;">Once the 60-second window completes, interpretation questions will appear here.</p>`;
+        return;
+      }
+
+      let h = `<h2>Step 2: Interpretation &amp; Application</h2>
+        <p style="font-size:0.9rem; font-weight:600; margin-top:0;">${sc.question}</p>`;
+      sc.qOptions.forEach((o, i) => {
+        const cls = qState && qState.i === i ? (o.ok ? "ok" : "err") : "";
+        h += `<button class="opt-btn ${cls}" onclick="pickQuestion(${i})">${o.text}</button>`;
+      });
+      if (qState) {
+        h += `<div class="feedback ${qState.ok ? "ok" : "err"}">${qState.rat}</div>`;
+        if (qState.ok && idx < SCENARIOS.length - 1) {
+          h += `<button class="btn-primary" onclick="selectCase(${idx + 1})">Next Scenario →</button>`;
+        }
+      }
+      box.innerHTML = h;
+    }
+
+    function pickDecision(i) {
+      const o = SCENARIOS[idx].decisionOptions[i];
+      decState = { i, ok: o.ok, fb: o.fb };
+      renderActionCard();
+    }
+
+    function bringInIC() {
+      phase = "ic_ready";
+      renderICPanel();
+      renderActionCard();
+    }
+
+    function goToQuestion() {
+      phase = "interpret";
+      renderActionCard();
+    }
+
+    function pickQuestion(i) {
+      const o = SCENARIOS[idx].qOptions[i];
+      qState = { i, ok: o.ok, rat: o.rat };
+      renderActionCard();
+    }
+
+    function selectCase(i) {
+      clearInterval(icInterval);
+      idx = i;
+      phase = "assess";
+      decState = null;
+      qState = null;
+      icSecondsLeft = 60;
+      lastParamUpdate = 0;
+
+      const sc = SCENARIOS[idx];
+      document.getElementById("caseCounter").textContent = `Scenario ${idx + 1} of ${SCENARIOS.length}`;
+      document.getElementById("sceneTag").textContent = sc.sceneTag;
+      document.getElementById("ventModeTag").textContent = sc.vent.mode;
+
+      renderTabs();
+      currentLiveVent = updateVentReadouts(sc, animT);
+      renderICPanel();
+      renderVignette();
+      renderActionCard();
+    }
+
+    let lastFrame = 0;
+    function tick(ts) {
+      if (!lastFrame) lastFrame = ts;
+      animT += (ts - lastFrame) / 1000;
+      lastFrame = ts;
+
+      const sc = SCENARIOS[idx];
+      if (animT - lastParamUpdate >= 1.2 || lastParamUpdate === 0) {
+        currentLiveVent = updateVentReadouts(sc, animT);
+        lastParamUpdate = animT;
+      }
+
+      drawPatientScene(sc, animT, currentLiveVent);
+      drawVentWaveforms(sc, animT, currentLiveVent);
+      requestAnimationFrame(tick);
+    }
+
+    selectCase(0);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
+      
