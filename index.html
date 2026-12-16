@@ -1,3 +1,4 @@
+HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -76,7 +77,7 @@
 
     .icu-room {
       display: grid;
-      grid-template-columns: 1.22fr 1fr 1.08fr;
+      grid-template-columns: 1.25fr 1fr 1.05fr;
       gap: 12px;
       margin-bottom: 14px;
     }
@@ -107,16 +108,92 @@
       letter-spacing: 0.04em;
       color: var(--accent);
     }
-    canvas.screen {
+
+    /* Bedside Patient & Circuit Stage */
+    .bedside-stage {
+      position: relative;
+      background: var(--panel-dark);
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      min-height: 245px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    .patient-visual-row {
+      display: grid;
+      grid-template-columns: 145px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .patient-frame {
+      position: relative;
+      width: 145px;
+      height: 155px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .patient-frame img {
       width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .img-fallback {
+      padding: 8px;
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+    .expr-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .expr-btn {
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .expr-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+      color: #fff;
+      font-weight: 600;
+    }
+    .circuit-svg {
+      width: 100%;
+      height: 155px;
+      background: #08101e;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+    }
+    .bedside-caption {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      margin-top: 6px;
+    }
+
+    canvas#ventCanvas {
+      width: 100%;
+      height: 175px;
       border-radius: 8px;
       background: var(--panel-dark);
       border: 1px solid #1e293b;
       display: block;
     }
-    canvas#patientCanvas { height: 245px; }
-    canvas#ventCanvas { height: 175px; }
-
     .param-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -297,10 +374,22 @@
     <div class="icu-room">
       <div class="card">
         <div class="card-header">
-          <span class="card-title">1. Patient &amp; Bedside Scene</span>
+          <span class="card-title">1. Patient &amp; Circuit Connections</span>
           <span class="badge" id="sceneTag">ICU</span>
         </div>
-        <canvas id="patientCanvas" class="screen" width="450" height="245"></canvas>
+        <div class="bedside-stage">
+          <div class="patient-visual-row">
+            <div>
+              <div class="patient-frame" id="patientFrame">
+                <img id="patientImg" alt="Patient expression" />
+                <div class="img-fallback" id="imgFallback"></div>
+              </div>
+              <div class="expr-controls" id="exprControls"></div>
+            </div>
+            <svg class="circuit-svg" id="circuitSvg" viewBox="0 0 260 155" aria-label="Ventilator and equipment connections"></svg>
+          </div>
+          <div class="bedside-caption" id="bedsideCaption"></div>
+        </div>
       </div>
 
       <div class="card">
@@ -308,7 +397,7 @@
           <span class="card-title">2. Ventilator (Flow &amp; Volume)</span>
           <span class="badge" id="ventModeTag">VC-CMV</span>
         </div>
-        <canvas id="ventCanvas" class="screen" width="380" height="175"></canvas>
+        <canvas id="ventCanvas" width="380" height="175"></canvas>
         <div class="param-grid" id="ventParams"></div>
       </div>
 
@@ -334,27 +423,35 @@
         tab: "Case 1: Older Adult (RQ/Acid-Base)",
         title: "78F Post-Op Ischemic Bowel — Mild Respiratory Alkalosis",
         sceneTag: "Ventilated • Mild Alkalosis",
-        visual: { vented: true, canopy: false, chestTube: false, crrt: "none", rr: 18, hair: "silver", ageLabel: "78F", note: "EN @ 55% goal • Vent rate ↑ 45m ago" },
+        visual: {
+          vented: true, canopy: false, chestTube: false, crrt: "none", rr: 18,
+          label: "78F", note: "EN @ 55% goal • Vent rate ↑ 45m ago",
+          defaultExpr: "neutral",
+          images: {
+            neutral: "images/case1_neutral.png",
+            grimace: "images/case1_grimace.png",
+            calm: "images/case1_calm.png"
+          }
+        },
         vignette: "78-year-old female (58 kg, BMI 21.5 kg/m²), ICU Day 4 s/p emergency laparotomy for ischemic bowel; PMH COPD and CKD Stage 3. Hemodynamically stable off vasopressors. Continuous enteral feeding running at 55% of estimated goal for 14h.",
         labs: "ABG: pH 7.47 | PaCO₂ 34 mmHg | HCO₃⁻ 25 mEq/L | Lactate 1.1 mmol/L",
-        circuit: "ETT cuff intact; no circuit leak.",
+        circuit: "ETT cuff intact; inspiratory/expiratory circuit connected to ventilator; no leak.",
         vent: {
           mode: "VC-CMV",
           wave: "vc_cmv",
-          vtBase: 420, vtVar: 6,
-          rrBase: 18, rrVar: 0.7,
+          vtBase: 420, vtVar: 5,
+          rrBase: 18, rrVar: 0.4,
           peep: "6 cmH₂O",
-          fiO2: 0.35,
-          extra: { l: "Ppeak / Pplat", v: "27 / 19 cmH₂O" },
-          jitterScale: 0.45
+          fiO2Pct: 35.0,
+          extra: { l: "Ppeak / Pplat", v: "27 / 19 cmH₂O" }
         },
         canRunIC: true,
         decisionPrompt: "Should you initiate Indirect Calorimetry for this patient right now?",
         decisionOptions: [
-          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. FiO₂ is 0.35, circuit is leak-free, and hemodynamics are stable. The mild alkalosis is key for RQ interpretation rather than a reason to skip testing." },
+          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. FiO₂ is 35.0%, circuit is leak-free, and hemodynamics are stable. The mild alkalosis is key for RQ interpretation rather than a reason to skip testing." },
           { label: "No — Mild respiratory alkalosis makes REE invalid", ok: false, fb: "Not quite. Acute CO₂ washout shifts VCO₂ and RQ, while VO₂ stays steady and drives ~80% of the Weir equation—so measured REE remains clinically useful." }
         ],
-        icTarget: { mode: "Ventilator Circuit", vo2: 168, vco2: 163, rq: 0.97, ree: 1210, cv: "4.5%", feO2Base: 31.4 },
+        icTarget: { mode: "Ventilator Circuit", vo2: 168, vco2: 163, rq: 0.97, ree: 1210, cv: "4.5%", feO2Pct: 31.4 },
         question: "REE finishes at 1,210 kcal/day with RQ 0.97 while on 55% of estimated caloric needs. What best explains the RQ of 0.97?",
         qOptions: [
           { text: "Acute respiratory alkalosis (PaCO₂ 34 mmHg) from the recent rate increase is washing out CO₂ stores, elevating VCO₂ and RQ.", ok: true, rat: "Correct. RQ in the ICU is multifactorial and frequently shaped by minute ventilation and acid-base shifts rather than carbohydrate overfeeding (especially at 55% of goal)." },
@@ -366,19 +463,27 @@
         tab: "Case 2: Lung Transplant (Chest Tube)",
         title: "54M POD #3 Bilateral Lung Transplant — Pleural Chest Tube",
         sceneTag: "Ventilated • Chest Tube (No Leak)",
-        visual: { vented: true, canopy: false, chestTube: true, crrt: "none", rr: 14, hair: "brown", ageLabel: "54M", note: "Right chest tube: fluid drain, 0 bubbling" },
+        visual: {
+          vented: true, canopy: false, chestTube: true, crrt: "none", rr: 14,
+          label: "54M", note: "Right chest tube: fluid drain, 0 bubbling",
+          defaultExpr: "neutral",
+          images: {
+            neutral: "images/case2_neutral.png",
+            grimace: "images/case2_grimace.png",
+            calm: "images/case2_calm.png"
+          }
+        },
         vignette: "54-year-old male (76 kg), POD #3 s/p bilateral lung transplant for IPF. Low-dose norepinephrine (0.03 mcg/kg/min), on high-dose methylprednisolone and tacrolimus.",
         labs: "ABG: pH 7.40 | PaCO₂ 41 mmHg | HCO₃⁻ 25 mEq/L",
         circuit: "Right pleural chest tube to water-seal atrium; gentle fluid tidal, zero air bubbling; VTi ~510 mL / VTe ~508 mL.",
         vent: {
           mode: "PC-CMV",
           wave: "pc_cmv",
-          vtBase: 508, vtVar: 14,
-          rrBase: 14, rrVar: 0.6,
+          vtBase: 508, vtVar: 10,
+          rrBase: 14, rrVar: 0.4,
           peep: "8 cmH₂O",
-          fiO2: 0.40,
-          extra: { l: "ΔP / PEEP", v: "14 / 8 cmH₂O" },
-          jitterScale: 0.55
+          fiO2Pct: 40.0,
+          extra: { l: "ΔP / PEEP", v: "14 / 8 cmH₂O" }
         },
         canRunIC: true,
         decisionPrompt: "Does this post-transplant chest tube prevent running Indirect Calorimetry?",
@@ -386,7 +491,7 @@
           { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. A fluid-drainage chest tube without water-seal bubbling and with matched VTi/VTe indicates no bronchopleural air leak." },
           { label: "No — Any chest tube invalidates indirect calorimetry", ok: false, fb: "Incorrect. Only an active air leak lets respiratory gas escape the circuit; absence of bubbling and matched tidal volumes support a closed system." }
         ],
-        icTarget: { mode: "Ventilator Circuit", vo2: 275, vco2: 228, rq: 0.83, ree: 1925, cv: "3.3%", feO2Base: 35.8 },
+        icTarget: { mode: "Ventilator Circuit", vo2: 275, vco2: 228, rq: 0.83, ree: 1925, cv: "3.3%", feO2Pct: 35.8 },
         question: "How did you confirm the chest tube was not causing an air leak prior to measurement?",
         qOptions: [
           { text: "Checked water-seal chamber for absence of bubbling and verified inspired vs. expired tidal volumes matched (~510 vs. ~508 mL).", ok: true, rat: "Correct. Both visual drainage inspection and ventilator volume comparison confirm gas isn't escaping via a pleural leak." },
@@ -398,27 +503,35 @@
         tab: "Case 3: 16yo on APRV",
         title: "16F Severe Influenza Pneumonia/ARDS — APRV Mode",
         sceneTag: "16yo • APRV",
-        visual: { vented: true, canopy: false, chestTube: false, crrt: "none", rr: 16, hair: "dark", ageLabel: "16F", note: "Spontaneous breaths on P-high • Dexmedetomidine" },
+        visual: {
+          vented: true, canopy: false, chestTube: false, crrt: "none", rr: 16,
+          label: "16F", note: "Spontaneous breaths on P-high • Dexmedetomidine",
+          defaultExpr: "calm",
+          images: {
+            calm: "images/case3_calm.png",
+            grimace: "images/case3_grimace.png",
+            neutral: "images/case3_neutral.png"
+          }
+        },
         vignette: "16-year-old female (62 kg, 168 cm), ICU Day 5 with influenza-associated pneumonia/ARDS on APRV, breathing spontaneously atop P-high on dexmedetomidine.",
         labs: "ABG: pH 7.39 | PaCO₂ 43 mmHg | HCO₃⁻ 26 mEq/L",
-        circuit: "Stable APRV settings x 6 hours; cuff leak-free.",
+        circuit: "Stable APRV settings x 6 hours; cuff leak-free; circuit connected to ventilator.",
         vent: {
           mode: "APRV",
           wave: "aprv",
-          vtBase: 510, vtVar: 38,
-          rrBase: 16, rrVar: 2.2,
+          vtBase: 510, vtVar: 24,
+          rrBase: 16, rrVar: 1.2,
           peep: "P-low 0",
-          fiO2: 0.45,
-          extra: { l: "P-high / Mean Paw", v: "24 / 21 cmH₂O" },
-          jitterScale: 1.0
+          fiO2Pct: 45.0,
+          extra: { l: "P-high / Mean Paw", v: "24 / 21 cmH₂O" }
         },
         canRunIC: true,
         decisionPrompt: "Can Indirect Calorimetry be run on this 16-year-old patient on APRV?",
         decisionOptions: [
-          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. With steady FiO₂ (0.45), no circuit leak, and calm spontaneous breaths, steady-state gas exchange can be captured across T-low releases." },
+          { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. With steady FiO₂ (45.0%), no circuit leak, and calm spontaneous breaths, steady-state gas exchange can be captured across T-low releases." },
           { label: "No — APRV cannot be measured with indirect calorimetry", ok: false, fb: "Incorrect. While T-low releases and spontaneous breaths introduce mild breath-to-breath variability, steady state (<10% CV) is achievable when breathing is calm and stable." }
         ],
-        icTarget: { mode: "Ventilator (APRV)", vo2: 248, vco2: 211, rq: 0.85, ree: 1745, cv: "6.6%", feO2Base: 41.2 },
+        icTarget: { mode: "Ventilator (APRV)", vo2: 248, vco2: 211, rq: 0.85, ree: 1745, cv: "6.6%", feO2Pct: 41.2 },
         question: "What is key when interpreting REE (1,745 kcal/day) and %CV (6.6%) in this 16-year-old on APRV?",
         qOptions: [
           { text: "%CV < 10% meets steady-state criteria despite spontaneous breath variance on APRV, and measured REE avoids adult formula error in an adolescent.", ok: true, rat: "Correct. Adolescent energy needs combine growth/maturation with critical illness stress, and %CV under 10% indicates acceptable stability." },
@@ -430,19 +543,27 @@
         tab: "Case 4A: Active CRRT (Heparin)",
         title: "61M Septic Shock & AKI — Steady-State CVVHDF (Heparin)",
         sceneTag: "Active CRRT • Heparin",
-        visual: { vented: true, canopy: false, chestTube: false, crrt: "running", rr: 16, hair: "gray", ageLabel: "61M", note: "CVVHDF steady 18h • Heparin anticoagulation" },
+        visual: {
+          vented: true, canopy: false, chestTube: false, crrt: "running", rr: 16,
+          label: "61M", note: "CVVHDF steady 18h • Heparin anticoagulation",
+          defaultExpr: "neutral",
+          images: {
+            neutral: "images/case4a_neutral.png",
+            grimace: "images/case4a_grimace.png",
+            calm: "images/case4a_calm.png"
+          }
+        },
         vignette: "61-year-old male (82 kg), ICU Day 6 with septic shock and AKI on CVVHDF with heparin anticoagulation. Flow rates and acid-base status have been steady for 18 hours.",
         labs: "ABG: pH 7.38 | PaCO₂ 40 mmHg | HCO₃⁻ 23 mEq/L | Lactate 1.4 mmol/L",
         circuit: "VC-CMV steady >12h; CRRT running smoothly on heparin.",
         vent: {
           mode: "VC-CMV",
           wave: "vc_cmv",
-          vtBase: 460, vtVar: 8,
-          rrBase: 16, rrVar: 0.6,
+          vtBase: 460, vtVar: 6,
+          rrBase: 16, rrVar: 0.4,
           peep: "8 cmH₂O",
-          fiO2: 0.40,
-          extra: { l: "Ppeak / Pplat", v: "24 / 18 cmH₂O" },
-          jitterScale: 0.5
+          fiO2Pct: 40.0,
+          extra: { l: "Ppeak / Pplat", v: "24 / 18 cmH₂O" }
         },
         canRunIC: true,
         decisionPrompt: "This patient is on active CVVHDF with heparin. Should you run Indirect Calorimetry?",
@@ -450,7 +571,7 @@
           { label: "Yes — Initiate 60s Indirect Calorimetry Run", ok: true, fb: "Correct. Active, steady-state CRRT with normal acid-base balance does not preclude indirect calorimetry." },
           { label: "No — CRRT always invalidates indirect calorimetry", ok: false, fb: "Incorrect. When CRRT settings and acid-base status are at steady state, IC can be performed reliably." }
         ],
-        icTarget: { mode: "Ventilator Circuit", vo2: 260, vco2: 216, rq: 0.83, ree: 1820, cv: "3.8%", feO2Base: 36.1 },
+        icTarget: { mode: "Ventilator Circuit", vo2: 260, vco2: 216, rq: 0.83, ree: 1820, cv: "3.8%", feO2Pct: 36.1 },
         question: "Measured REE is 1,820 kcal/day (RQ 0.83) on stable CVVHDF with heparin. How should you apply this?",
         qOptions: [
           { text: "Use the measured 1,820 kcal/day to guide the nutrition plan without defaulting to an arbitrary CRRT calorie deduction.", ok: true, rat: "Correct. Steady-state CRRT on heparin provides a valid REE measurement without needing rote calorie adjustments." },
@@ -462,19 +583,27 @@
         tab: "Case 4B: CRRT Start (Reject)",
         title: "49F Acute Liver Failure — Imminent CRRT Start for Acidosis",
         sceneTag: "Reject / Defer • Acidosis",
-        visual: { vented: true, canopy: false, chestTube: false, crrt: "priming", rr: 26, hair: "brown", ageLabel: "49F", note: "Priming CRRT for severe metabolic acidosis" },
+        visual: {
+          vented: true, canopy: false, chestTube: false, crrt: "priming", rr: 26,
+          label: "49F", note: "Priming CRRT for severe metabolic acidosis",
+          defaultExpr: "grimace",
+          images: {
+            grimace: "images/case4b_grimace.png",
+            neutral: "images/case4b_neutral.png",
+            calm: "images/case4b_calm.png"
+          }
+        },
         vignette: "49-year-old female (68 kg), ICU Day 1 with acute liver failure and severe lactic acidosis. CRRT is priming at bedside to start in 10 minutes to correct acidosis.",
         labs: "ABG: pH 7.19 | PaCO₂ 26 mmHg | HCO₃⁻ 10 mEq/L | Lactate 9.4 mmol/L",
         circuit: "Compensatory tachypnea (RR ~26); CRRT about to initiate.",
         vent: {
           mode: "PRVC",
           wave: "pc_cmv",
-          vtBase: 450, vtVar: 22,
-          rrBase: 26, rrVar: 2.0,
+          vtBase: 450, vtVar: 14,
+          rrBase: 26, rrVar: 1.0,
           peep: "6 cmH₂O",
-          fiO2: 0.45,
-          extra: { l: "Ppeak", v: "23 cmH₂O" },
-          jitterScale: 0.85
+          fiO2Pct: 45.0,
+          extra: { l: "Ppeak", v: "23 cmH₂O" }
         },
         canRunIC: false,
         decisionPrompt: "CRRT is about to start for severe metabolic acidosis (pH 7.19). Should you run IC now?",
@@ -494,19 +623,27 @@
         tab: "Case 5: Non-Vented (Canopy)",
         title: "67M Necrotizing Pancreatitis — Canopy Hood Mode",
         sceneTag: "Non-Vented • Canopy",
-        visual: { vented: false, canopy: true, chestTube: false, crrt: "none", rr: 16, hair: "gray", ageLabel: "67M", note: "Room air (SpO₂ 97%) • Canopy hood" },
+        visual: {
+          vented: false, canopy: true, chestTube: false, crrt: "none", rr: 16,
+          label: "67M", note: "Room air (SpO₂ 97%) • Canopy hood",
+          defaultExpr: "neutral",
+          images: {
+            neutral: "images/case5_neutral.png",
+            grimace: "images/case5_grimace.png",
+            calm: "images/case5_calm.png"
+          }
+        },
         vignette: "67-year-old male (68 kg), step-down unit recovering from necrotizing pancreatitis with weight loss; calm, resting supine on room air.",
         labs: "HCO₃⁻ 24 mEq/L | Temp 36.8°C | SpO₂ 97% (RA)",
-        circuit: "No ventilator; clear ventilated canopy hood positioned for diluted-flow IC.",
+        circuit: "No mechanical ventilator; canopy hood connected to indirect calorimeter.",
         vent: {
           mode: "CANOPY (ROOM AIR)",
           wave: "canopy",
-          vtBase: 475, vtVar: 34,
-          rrBase: 16, rrVar: 1.8,
+          vtBase: 475, vtVar: 18,
+          rrBase: 16, rrVar: 0.9,
           peep: "Ambient",
-          fiO2: 0.21,
-          extra: { l: "Canopy Flow", v: "36 L/min" },
-          jitterScale: 0.8
+          fiO2Pct: 21.0,
+          extra: { l: "Canopy Flow", v: "36 L/min" }
         },
         canRunIC: true,
         decisionPrompt: "This patient is non-vented on room air. How should you proceed?",
@@ -514,7 +651,7 @@
           { label: "Yes — Initiate 60s Canopy Hood Indirect Calorimetry Run", ok: true, fb: "Correct. Spontaneously breathing patients can be measured using a ventilated canopy hood with diluted airflow." },
           { label: "No — Indirect calorimetry requires mechanical ventilation", ok: false, fb: "Incorrect. Canopy hood mode is designed for spontaneously breathing patients." }
         ],
-        icTarget: { mode: "Canopy Hood", vo2: 235, vco2: 195, rq: 0.83, ree: 1645, cv: "4.3%", feO2Base: 20.4 },
+        icTarget: { mode: "Canopy Hood", vo2: 235, vco2: 195, rq: 0.83, ree: 1645, cv: "4.3%", feO2Pct: 20.4 },
         question: "What is essential during canopy hood indirect calorimetry?",
         qOptions: [
           { text: "A leak-free drape seal and canopy flow rate (~30–40 L/min) maintaining FeCO₂ in the analyzer's target window (~0.7–1.0%) while the patient rests quietly.", ok: true, rat: "Correct. Proper canopy dilution and a good seal prevent CO₂ accumulation or gas loss." },
@@ -523,19 +660,24 @@
       }
     ];
 
+    const EXPRESSIONS = [
+      { key: "neutral", label: "Neutral" },
+      { key: "grimace", label: "Grimace" },
+      { key: "calm", label: "Calm" }
+    ];
+
     let idx = 0;
+    let currentExpr = "neutral";
     let phase = "assess";
     let decState = null;
     let qState = null;
     let icSecondsLeft = 60;
     let icInterval = null;
-    let liveVo2 = 0, liveVco2 = 0, liveRq = 0, liveRr = 0, liveVe = 0, liveFiO2 = 0, liveFeO2 = 0;
+    let liveVo2 = 0, liveVco2 = 0, liveRq = 0, liveRr = 0, liveVe = 0, liveFiO2Pct = 0, liveFeO2Pct = 0;
     let animT = 0;
     let lastParamUpdate = 0;
     let currentLiveVent = { vt: 420, rr: 18, ve: 7.6 };
 
-    const pCanvas = document.getElementById("patientCanvas");
-    const pCtx = pCanvas ? pCanvas.getContext("2d") : null;
     const vCanvas = document.getElementById("ventCanvas");
     const vCtx = vCanvas ? vCanvas.getContext("2d") : null;
 
@@ -547,10 +689,113 @@
       ).join("");
     }
 
+    function renderExpressionUI(sc) {
+      const controls = document.getElementById("exprControls");
+      if (controls) {
+        controls.innerHTML = EXPRESSIONS.map(ex =>
+          `<button class="expr-btn ${currentExpr === ex.key ? "active" : ""}" onclick="setExpression('${ex.key}')">${ex.label}</button>`
+        ).join("");
+      }
+
+      const img = document.getElementById("patientImg");
+      const fallback = document.getElementById("imgFallback");
+      const src = (sc.visual.images && sc.visual.images[currentExpr]) || "";
+
+      if (img && fallback) {
+        fallback.style.display = "block";
+        fallback.innerHTML = `<strong>${sc.visual.label}</strong><br/>Expr: ${currentExpr}<br/><span style="font-size:0.66rem;">Add ${src || "image"}</span>`;
+        img.style.display = "none";
+        if (src) {
+          img.onload = () => {
+            fallback.style.display = "none";
+            img.style.display = "block";
+          };
+          img.onerror = () => {
+            img.style.display = "none";
+            fallback.style.display = "block";
+          };
+          img.src = src;
+        }
+      }
+
+      renderCircuitDiagram(sc);
+      const cap = document.getElementById("bedsideCaption");
+      if (cap) cap.textContent = `${sc.visual.label} • ${sc.visual.note}`;
+    }
+
+    function setExpression(exprKey) {
+      currentExpr = exprKey;
+      renderExpressionUI(SCENARIOS[idx]);
+    }
+
+    // Connects ETT/airway cleanly to the Ventilator console (and IC when active)
+    function renderCircuitDiagram(sc) {
+      const svg = document.getElementById("circuitSvg");
+      if (!svg) return;
+      const v = sc.visual;
+      const icActive = (phase === "ic_ready" || phase === "ic_running" || phase === "ic_done" || phase === "interpret") && sc.icTarget;
+
+      let markup = "";
+
+      if (v.vented) {
+        // Airway port on left (x=14, y=58) connected directly to Ventilator unit on right (x=156, y=34)
+        markup += `
+          <rect x="6" y="48" width="18" height="20" rx="4" fill="#334155" stroke="#94a3b8"/>
+          <text x="6" y="42" fill="#cbd5e1" font-size="8.5" font-weight="600">ETT</text>
+          <!-- Insp & Exp circuit hoses anchored to ventilator ports -->
+          <path d="M24,54 C68,26 112,26 156,52" fill="none" stroke="#38bdf8" stroke-width="3"/>
+          <path d="M24,62 C68,88 112,88 156,70" fill="none" stroke="#64748b" stroke-width="2.5"/>
+          <!-- Ventilator Console -->
+          <rect x="156" y="24" width="96" height="84" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8"/>
+          <rect x="163" y="31" width="82" height="44" rx="4" fill="#09111e"/>
+          <text x="169" y="47" fill="#38bdf8" font-size="8.5" font-weight="700">VENTILATOR</text>
+          <text x="169" y="61" fill="#f8fafc" font-size="9.5" font-weight="700">${sc.vent.mode}</text>
+          <text x="164" y="96" fill="#cbd5e1" font-size="8">FiO₂ ${sc.vent.fiO2Pct.toFixed(1)}%</text>
+        `;
+      } else if (v.canopy) {
+        markup += `
+          <rect x="8" y="42" width="76" height="42" rx="18" fill="rgba(56,189,248,0.14)" stroke="#38bdf8" stroke-dasharray="3 2" stroke-width="1.6"/>
+          <text x="18" y="66" fill="#7dd3fc" font-size="8.5" font-weight="700">Canopy Hood</text>
+          <text x="12" y="98" fill="#94a3b8" font-size="8">No Ventilator</text>
+        `;
+      }
+
+      if (v.chestTube) {
+        markup += `
+          <path d="M18,68 C32,126 74,132 104,132" fill="none" stroke="#f59e0b" stroke-width="2.2"/>
+          <rect x="104" y="116" width="44" height="30" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1.4"/>
+          <text x="108" y="134" fill="#fde68a" font-size="7.5">Drain (0 leak)</text>
+        `;
+      }
+
+      if (v.crrt !== "none") {
+        const running = v.crrt === "running";
+        markup += `
+          <rect x="158" y="114" width="94" height="34" rx="5" fill="#0f172a" stroke="${running ? "#22c55e" : "#f59e0b"}" stroke-width="1.5"/>
+          <text x="164" y="129" fill="${running ? "#4ade80" : "#fbbf24"}" font-size="8" font-weight="700">${running ? "CRRT Steady (Heparin)" : "CRRT Priming"}</text>
+          <text x="164" y="141" fill="#cbd5e1" font-size="7.5">${running ? "Stable 18h" : "Acidosis start"}</text>
+        `;
+      }
+
+      if (icActive) {
+        const anchorX = v.vented ? 204 : 84;
+        const anchorY = v.vented ? 108 : 63;
+        markup += `
+          <line x1="${anchorX}" y1="${anchorY}" x2="54" y2="128" stroke="#22c55e" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <rect x="8" y="114" width="88" height="32" rx="5" fill="#062836" stroke="#22c55e" stroke-width="1.5"/>
+          <text x="14" y="128" fill="#4ade80" font-size="8" font-weight="700">IC Connected</text>
+          <text x="14" y="140" fill="#e0f2fe" font-size="8">${phase === "ic_done" || phase === "interpret" ? `REE ${sc.icTarget.ree}` : `${icSecondsLeft}s left`}</text>
+        `;
+      }
+
+      svg.innerHTML = markup;
+    }
+
     function updateVentReadouts(sc, t) {
       const v = sc.vent;
-      const w1 = Math.sin(t * 0.85) * 0.6 + Math.cos(t * 1.9) * 0.4;
-      const w2 = Math.cos(t * 0.7) * 0.65 + Math.sin(t * 1.55) * 0.35;
+      // Smooth low-amplitude drift without sharp per-breath jumping
+      const w1 = Math.sin(t * 0.65);
+      const w2 = Math.cos(t * 0.5);
 
       const vt = Math.round(v.vtBase + w1 * v.vtVar);
       const rr = Math.max(6, Math.round((v.rrBase + w2 * v.rrVar) * 10) / 10);
@@ -561,7 +806,7 @@
         { l: "RR (Live)", v: `${rr.toFixed(1)} /m` },
         { l: "VE (Calc)", v: `${ve} L/m` },
         { l: "PEEP", v: v.peep },
-        { l: "FiO₂", v: v.fiO2.toFixed(2) },
+        { l: "FiO₂", v: `${v.fiO2Pct.toFixed(1)}%` },
         v.extra
       ];
 
@@ -575,247 +820,22 @@
       return { vt, rr: Number(rr.toFixed(1)), ve: Number(ve) };
     }
 
-    function drawHumanPatient(ctx, v, t) {
-      const breath = Math.sin(t * (v.rr / 60) * Math.PI * 2) * 2.4;
-
-      // Bed frame & mattress
-      ctx.fillStyle = "#334155";
-      ctx.fillRect(52, 162, 206, 11);
-      ctx.fillRect(58, 173, 8, 28);
-      ctx.fillRect(244, 173, 8, 28);
-      ctx.fillStyle = "#475569";
-      ctx.fillRect(50, 96, 9, 77);
-
-      ctx.fillStyle = "#1e293b";
-      ctx.beginPath();
-      ctx.moveTo(59, 162);
-      ctx.lineTo(59, 122);
-      ctx.lineTo(124, 132);
-      ctx.lineTo(258, 138);
-      ctx.lineTo(258, 162);
-      ctx.closePath();
-      ctx.fill();
-
-      // Pillow
-      ctx.fillStyle = "#cbd5e1";
-      ctx.beginPath();
-      ctx.ellipse(82, 118, 20, 8, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Human head profile
-      const skin = "#e3b99c";
-      const hairColor = v.hair === "silver" ? "#d1d5db" : v.hair === "gray" ? "#94a3b8" : "#3b281d";
-      const hx = 94, hy = 102;
-
-      ctx.fillStyle = skin;
-      ctx.beginPath();
-      ctx.moveTo(hx - 12, hy - 6);
-      ctx.bezierCurveTo(hx - 11, hy - 18, hx + 8, hy - 18, hx + 11, hy - 5);
-      ctx.lineTo(hx + 12, hy + 1);
-      ctx.lineTo(hx + 16, hy + 4);
-      ctx.lineTo(hx + 12, hy + 5);
-      ctx.lineTo(hx + 12, hy + 9);
-      ctx.quadraticCurveTo(hx + 7, hy + 13, hx + 1, hy + 12);
-      ctx.lineTo(hx + 3, hy + 20);
-      ctx.lineTo(hx - 9, hy + 19);
-      ctx.lineTo(hx - 10, hy + 11);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = hairColor;
-      ctx.beginPath();
-      ctx.arc(hx - 1, hy - 5, 12.5, Math.PI * 0.85, Math.PI * 1.98);
-      ctx.lineTo(hx + 9, hy - 3);
-      ctx.quadraticCurveTo(hx - 2, hy - 9, hx - 11, hy + 4);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = "#334155";
-      ctx.beginPath();
-      ctx.arc(hx + 7, hy - 1, 1.3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#b88a6d";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.arc(hx - 3, hy + 1, 3, -0.6, 1.1);
-      ctx.stroke();
-
-      // Torso & shoulder with chest rise
-      ctx.fillStyle = "#60a5fa";
-      ctx.beginPath();
-      ctx.moveTo(hx - 9, hy + 18);
-      ctx.quadraticCurveTo(hx + 18, hy + 18 + breath * 0.35, hx + 58, hy + 24 + breath * 0.75);
-      ctx.lineTo(hx + 76, hy + 30);
-      ctx.lineTo(hx + 74, hy + 46);
-      ctx.lineTo(hx - 4, hy + 36);
-      ctx.closePath();
-      ctx.fill();
-
-      // Arm along bed
-      ctx.strokeStyle = skin;
-      ctx.lineWidth = 7;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(hx + 6, hy + 23);
-      ctx.lineTo(hx + 28, hy + 36);
-      ctx.lineTo(hx + 56, hy + 38);
-      ctx.stroke();
-
-      // Blanket
-      ctx.fillStyle = "#0284c7";
-      ctx.beginPath();
-      ctx.moveTo(156, 130);
-      ctx.lineTo(256, 136);
-      ctx.lineTo(256, 158);
-      ctx.lineTo(156, 158);
-      ctx.closePath();
-      ctx.fill();
-
-      // Bed rail
-      ctx.strokeStyle = "#94a3b8";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(112, 128, 132, 24);
-    }
-
-    function drawPatientScene(sc, t, liveVent) {
-      if (!pCtx || !pCanvas) return;
-      const w = pCanvas.width, h = pCanvas.height;
-      const v = sc.visual;
-      pCtx.clearRect(0, 0, w, h);
-
-      pCtx.fillStyle = "#0a1324";
-      pCtx.fillRect(0, 0, w, h * 0.8);
-      pCtx.fillStyle = "#111c33";
-      pCtx.fillRect(0, h * 0.8, w, h * 0.2);
-
-      // IV pole & bag
-      pCtx.strokeStyle = "#64748b";
-      pCtx.lineWidth = 2.5;
-      pCtx.beginPath();
-      pCtx.moveTo(24, 196);
-      pCtx.lineTo(24, 34);
-      pCtx.moveTo(12, 196);
-      pCtx.lineTo(36, 196);
-      pCtx.stroke();
-      pCtx.fillStyle = "rgba(56,189,248,0.22)";
-      pCtx.strokeStyle = "#38bdf8";
-      pCtx.lineWidth = 1.5;
-      pCtx.fillRect(28, 44, 16, 26);
-      pCtx.strokeRect(28, 44, 16, 26);
-      pCtx.beginPath();
-      pCtx.moveTo(36, 70);
-      pCtx.quadraticCurveTo(65, 118, 122, 138);
-      pCtx.stroke();
-
-      drawHumanPatient(pCtx, { ...v, rr: liveVent.rr }, t);
-
-      if (v.vented) {
-        pCtx.strokeStyle = "#38bdf8";
-        pCtx.lineWidth = 2.8;
-        pCtx.beginPath();
-        pCtx.moveTo(106, 107);
-        pCtx.bezierCurveTo(138, 82, 168, 80, 212, 92);
-        pCtx.stroke();
-      } else if (v.canopy) {
-        pCtx.fillStyle = "rgba(56, 189, 248, 0.14)";
-        pCtx.strokeStyle = "#38bdf8";
-        pCtx.lineWidth = 2;
-        pCtx.beginPath();
-        pCtx.ellipse(96, 105, 34, 24, 0, Math.PI, Math.PI * 2);
-        pCtx.lineTo(130, 124);
-        pCtx.lineTo(62, 124);
-        pCtx.closePath();
-        pCtx.fill();
-        pCtx.stroke();
-      }
-
-      if (v.chestTube) {
-        pCtx.strokeStyle = "#f59e0b";
-        pCtx.lineWidth = 2.5;
-        pCtx.beginPath();
-        pCtx.moveTo(138, 128);
-        pCtx.quadraticCurveTo(168, 184, 208, 184);
-        pCtx.stroke();
-
-        pCtx.fillStyle = "#0f172a";
-        pCtx.strokeStyle = "#f59e0b";
-        pCtx.lineWidth = 1.5;
-        pCtx.fillRect(208, 164, 32, 36);
-        pCtx.strokeRect(208, 164, 32, 36);
-        pCtx.fillStyle = "rgba(239, 68, 68, 0.5)";
-        pCtx.fillRect(211, 184, 26, 14);
-        pCtx.fillStyle = "#fde68a";
-        pCtx.font = "9px system-ui, sans-serif";
-        pCtx.fillText("Drain (No Leak)", 200, 158);
-      }
-
-      if (v.crrt !== "none") {
-        const active = v.crrt === "running";
-        pCtx.fillStyle = "#1e293b";
-        pCtx.strokeStyle = active ? "#22c55e" : "#f59e0b";
-        pCtx.lineWidth = 2;
-        pCtx.fillRect(352, 50, 84, 142);
-        pCtx.strokeRect(352, 50, 84, 142);
-
-        pCtx.fillStyle = "#06131a";
-        pCtx.fillRect(360, 60, 68, 34);
-        pCtx.fillStyle = active ? "#4ade80" : "#fbbf24";
-        pCtx.font = "bold 9.5px system-ui, sans-serif";
-        pCtx.fillText(active ? "CRRT STEADY" : "CRRT START", 364, 80);
-
-        pCtx.save();
-        pCtx.translate(394, 126);
-        pCtx.rotate(active ? t * 2.5 : 0);
-        pCtx.strokeStyle = "#94a3b8";
-        pCtx.beginPath();
-        pCtx.arc(0, 0, 15, 0, Math.PI * 2);
-        pCtx.moveTo(-15, 0);
-        pCtx.lineTo(15, 0);
-        pCtx.moveTo(0, -15);
-        pCtx.lineTo(0, 15);
-        pCtx.stroke();
-        pCtx.restore();
-      }
-
-      if ((phase === "ic_ready" || phase === "ic_running" || phase === "ic_done" || phase === "interpret") && sc.icTarget) {
-        pCtx.fillStyle = "#082f49";
-        pCtx.strokeStyle = "#38bdf8";
-        pCtx.lineWidth = 2;
-        pCtx.fillRect(262, 58, 80, 94);
-        pCtx.strokeRect(262, 58, 80, 94);
-        pCtx.fillStyle = "#7dd3fc";
-        pCtx.font = "bold 9px system-ui, sans-serif";
-        pCtx.fillText("INDIRECT CAL.", 268, 75);
-        pCtx.fillStyle = "#fff";
-        pCtx.font = "bold 11px system-ui, sans-serif";
-        pCtx.fillText(phase === "ic_done" || phase === "interpret" ? `${sc.icTarget.ree} kcal` : `${icSecondsLeft}s left`, 269, 98);
-        pCtx.fillStyle = "#4ade80";
-        pCtx.font = "9px system-ui, sans-serif";
-        pCtx.fillText(phase === "ic_running" ? "Sampling..." : phase === "ic_done" || phase === "interpret" ? `RQ ${sc.icTarget.rq.toFixed(2)}` : "Ready", 269, 120);
-      }
-
-      pCtx.fillStyle = "#cbd5e1";
-      pCtx.font = "11px system-ui, sans-serif";
-      pCtx.fillText(`${v.ageLabel} • ${v.note}`, 14, h - 10);
-    }
-
-    // Only Flow and Volume waveforms, with 0 reference/baseline/grid lines
+    // Smooth Flow & Volume waveforms with zero reference/grid lines and no jumping
     function drawVentWaveforms(sc, t, liveVent) {
       if (!vCtx || !vCanvas) return;
       const w = vCanvas.width, h = vCanvas.height;
       vCtx.clearRect(0, 0, w, h);
 
       const mode = sc.vent.wave;
-      const sweepX = ((t % 8) / 8) * w;
-      const cycle = Math.max(1.6, 60 / Math.max(liveVent.rr, 8));
-      const jit = sc.vent.jitterScale || 0.5;
+      const cycle = Math.max(2.0, 60 / Math.max(liveVent.rr, 8));
+      const timeSpan = 8.0;
 
       const lanes = [
         { key: "flow", y: h * 0.30, amp: h * 0.21, color: "#38bdf8", label: mode === "canopy" ? "Canopy Flow" : "Flow" },
         { key: "vol",  y: h * 0.74, amp: h * 0.21, color: "#34d399", label: mode === "canopy" ? "Exhaled Vol" : "Volume" }
       ];
 
-      lanes.forEach((ln, li) => {
+      lanes.forEach((ln) => {
         vCtx.fillStyle = ln.color;
         vCtx.font = "600 10px system-ui, sans-serif";
         vCtx.fillText(ln.label, 8, ln.y - ln.amp + 4);
@@ -823,14 +843,9 @@
         vCtx.strokeStyle = ln.color;
         vCtx.lineWidth = 1.9;
         vCtx.beginPath();
-        let drawPen = false;
 
-        for (let x = 0; x < w; x += 2) {
-          const gap = (x - sweepX + w) % w;
-          if (gap < 12) { drawPen = false; continue; }
-          const tau = t - gap * (8 / w);
-          const breathIndex = Math.floor(tau / cycle);
-          const breathMod = 1 + Math.sin(breathIndex * 1.7 + li) * 0.06 * jit;
+        for (let x = 0; x <= w; x += 2) {
+          const tau = t - (w - x) * (timeSpan / w);
           const cyc = (((tau % cycle) + cycle) % cycle) / cycle;
 
           let flowVal = 0;
@@ -838,44 +853,43 @@
 
           if (mode === "vc_cmv") {
             if (cyc < 0.25) {
-              flowVal = 0.75 * breathMod;
-              volVal = (cyc / 0.25) * 0.85 * breathMod;
+              flowVal = 0.72;
+              volVal = (cyc / 0.25) * 0.82;
             } else if (cyc < 0.30) {
               flowVal = 0;
-              volVal = 0.85 * breathMod;
+              volVal = 0.82;
             } else {
-              const e = Math.exp(-((cyc - 0.30) / 0.70) * 5);
-              flowVal = -0.78 * e * breathMod;
-              volVal = 0.85 * e * breathMod;
+              const e = Math.exp(-((cyc - 0.30) / 0.70) * 4.8);
+              flowVal = -0.72 * e;
+              volVal = 0.82 * e;
             }
           } else if (mode === "pc_cmv") {
             if (cyc < 0.32) {
               const i = cyc / 0.32;
-              flowVal = 0.80 * Math.exp(-i * 1.5) * breathMod;
-              volVal = 0.85 * (1 - Math.exp(-i * 3)) * breathMod;
+              flowVal = 0.76 * Math.exp(-i * 1.4);
+              volVal = 0.82 * (1 - Math.exp(-i * 2.8));
             } else {
-              const e = Math.exp(-((cyc - 0.32) / 0.68) * 5);
-              flowVal = -0.76 * e * breathMod;
-              volVal = 0.85 * e * breathMod;
+              const e = Math.exp(-((cyc - 0.32) / 0.68) * 4.8);
+              flowVal = -0.72 * e;
+              volVal = 0.82 * e;
             }
           } else if (mode === "aprv") {
             if (cyc < 0.88) {
-              const sp = Math.sin(cyc * Math.PI * 6 + breathIndex) * 0.09 * jit;
-              flowVal = Math.cos(cyc * Math.PI * 6) * 0.26;
-              volVal = 0.78 + sp;
+              flowVal = Math.cos(cyc * Math.PI * 6) * 0.22;
+              volVal = 0.76 + Math.sin(cyc * Math.PI * 6) * 0.05;
             } else {
               const r = (cyc - 0.88) / 0.12;
-              flowVal = -0.88 * (1 - r * 0.3);
-              volVal = 0.78 * (1 - r * 0.55);
+              flowVal = -0.82 * (1 - r * 0.25);
+              volVal = 0.76 * (1 - r * 0.52);
             }
           } else {
-            flowVal = Math.cos(cyc * Math.PI * 2) * 0.58 * breathMod;
-            volVal = Math.sin(cyc * Math.PI * 2) * 0.58 * breathMod;
+            flowVal = Math.cos(cyc * Math.PI * 2) * 0.55;
+            volVal = Math.sin(cyc * Math.PI * 2) * 0.55;
           }
 
           const sample = ln.key === "flow" ? flowVal : volVal;
           const y = ln.y - sample * ln.amp;
-          if (!drawPen) { vCtx.moveTo(x, y); drawPen = true; }
+          if (x === 0) vCtx.moveTo(x, y);
           else vCtx.lineTo(x, y);
         }
         vCtx.stroke();
@@ -884,18 +898,28 @@
 
     function refreshLiveICTelemetry(sc, elapsedSec) {
       const progress = Math.min(1, elapsedSec / 60);
-      const jitter = Math.sin(elapsedSec * 0.95) * (1 - progress * 0.72);
-      const rrJitter = Math.cos(elapsedSec * 0.75) * (sc.vent.rrVar * 0.6);
+      const drift = Math.sin(elapsedSec * 0.6) * (1 - progress * 0.7);
+      const rrDrift = Math.cos(elapsedSec * 0.5) * (sc.vent.rrVar * 0.5);
 
-      liveRr = Math.max(6, Math.round((sc.vent.rrBase + rrJitter) * 10) / 10);
-      const liveVt = Math.round(sc.vent.vtBase + jitter * sc.vent.vtVar * 0.6);
+      liveRr = Math.max(6, Math.round((sc.vent.rrBase + rrDrift) * 10) / 10);
+      const liveVt = Math.round(sc.vent.vtBase + drift * sc.vent.vtVar * 0.5);
       liveVe = Number(((liveVt * liveRr) / 1000).toFixed(1));
-      liveFiO2 = sc.vent.fiO2;
-      liveFeO2 = Number((sc.icTarget.feO2Base + jitter * 0.25).toFixed(1));
+      liveFiO2Pct = Number(sc.vent.fiO2Pct.toFixed(1));
+      liveFeO2Pct = Number((sc.icTarget.feO2Pct + drift * 0.2).toFixed(1));
 
-      liveVo2 = Math.round(sc.icTarget.vo2 + jitter * 16);
-      liveVco2 = Math.round(sc.icTarget.vco2 + jitter * 14);
+      liveVo2 = Math.round(sc.icTarget.vo2 + drift * 12);
+      liveVco2 = Math.round(sc.icTarget.vco2 + drift * 10);
       liveRq = Number((liveVco2 / Math.max(liveVo2, 1)).toFixed(2));
+    }
+
+    function lockFinalICTelemetry(sc) {
+      liveVo2 = sc.icTarget.vo2;
+      liveVco2 = sc.icTarget.vco2;
+      liveRq = sc.icTarget.rq;
+      liveRr = sc.vent.rrBase;
+      liveVe = Number(((sc.vent.vtBase * sc.vent.rrBase) / 1000).toFixed(1));
+      liveFiO2Pct = Number(sc.vent.fiO2Pct.toFixed(1));
+      liveFeO2Pct = Number(sc.icTarget.feO2Pct.toFixed(1));
     }
 
     function start60SecRun() {
@@ -905,24 +929,21 @@
       phase = "ic_running";
       icSecondsLeft = 60;
       refreshLiveICTelemetry(sc, 0);
+      renderCircuitDiagram(sc);
       renderICPanel();
 
       icInterval = setInterval(() => {
         icSecondsLeft -= 1;
         const elapsed = 60 - icSecondsLeft;
         refreshLiveICTelemetry(sc, elapsed);
+        renderCircuitDiagram(sc);
         renderICPanel();
 
         if (icSecondsLeft <= 0) {
           clearInterval(icInterval);
           phase = "ic_done";
-          liveVo2 = sc.icTarget.vo2;
-          liveVco2 = sc.icTarget.vco2;
-          liveRq = sc.icTarget.rq;
-          liveRr = sc.vent.rrBase;
-          liveVe = Number(((sc.vent.vtBase * sc.vent.rrBase) / 1000).toFixed(1));
-          liveFiO2 = sc.vent.fiO2;
-          liveFeO2 = sc.icTarget.feO2Base;
+          lockFinalICTelemetry(sc);
+          renderCircuitDiagram(sc);
           renderICPanel();
           renderActionCard();
         }
@@ -935,13 +956,8 @@
       clearInterval(icInterval);
       icSecondsLeft = 0;
       phase = "ic_done";
-      liveVo2 = sc.icTarget.vo2;
-      liveVco2 = sc.icTarget.vco2;
-      liveRq = sc.icTarget.rq;
-      liveRr = sc.vent.rrBase;
-      liveVe = Number(((sc.vent.vtBase * sc.vent.rrBase) / 1000).toFixed(1));
-      liveFiO2 = sc.vent.fiO2;
-      liveFeO2 = sc.icTarget.feO2Base;
+      lockFinalICTelemetry(sc);
+      renderCircuitDiagram(sc);
       renderICPanel();
       renderActionCard();
     }
@@ -975,8 +991,8 @@
           <div class="ic-gas-strip">
             <div class="ic-gas-cell"><div class="ic-gas-l">RR</div><div class="ic-gas-v">${showLive ? `${liveRr.toFixed(1)}/m` : "--"}</div></div>
             <div class="ic-gas-cell"><div class="ic-gas-l">VE</div><div class="ic-gas-v">${showLive ? `${liveVe.toFixed(1)}L` : "--"}</div></div>
-            <div class="ic-gas-cell"><div class="ic-gas-l">FiO₂</div><div class="ic-gas-v">${showLive ? liveFiO2.toFixed(2) : "--"}</div></div>
-            <div class="ic-gas-cell"><div class="ic-gas-l">FeO₂</div><div class="ic-gas-v">${showLive ? `${liveFeO2.toFixed(1)}%` : "--"}</div></div>
+            <div class="ic-gas-cell"><div class="ic-gas-l">FiO₂</div><div class="ic-gas-v">${showLive ? `${liveFiO2Pct.toFixed(1)}%` : "--"}</div></div>
+            <div class="ic-gas-cell"><div class="ic-gas-l">FeO₂</div><div class="ic-gas-v">${showLive ? `${liveFeO2Pct.toFixed(1)}%` : "--"}</div></div>
           </div>
         </div>
 
@@ -1075,6 +1091,7 @@
 
     function bringInIC() {
       phase = "ic_ready";
+      renderCircuitDiagram(SCENARIOS[idx]);
       renderICPanel();
       renderActionCard();
     }
@@ -1093,18 +1110,20 @@
     function selectCase(i) {
       clearInterval(icInterval);
       idx = i;
+      const sc = SCENARIOS[idx];
+      currentExpr = sc.visual.defaultExpr || "neutral";
       phase = "assess";
       decState = null;
       qState = null;
       icSecondsLeft = 60;
       lastParamUpdate = 0;
 
-      const sc = SCENARIOS[idx];
       document.getElementById("caseCounter").textContent = `Scenario ${idx + 1} of ${SCENARIOS.length}`;
       document.getElementById("sceneTag").textContent = sc.sceneTag;
       document.getElementById("ventModeTag").textContent = sc.vent.mode;
 
       renderTabs();
+      renderExpressionUI(sc);
       currentLiveVent = updateVentReadouts(sc, animT);
       renderICPanel();
       renderVignette();
@@ -1118,12 +1137,11 @@
       lastFrame = ts;
 
       const sc = SCENARIOS[idx];
-      if (animT - lastParamUpdate >= 1.2 || lastParamUpdate === 0) {
+      if (animT - lastParamUpdate >= 1.5 || lastParamUpdate === 0) {
         currentLiveVent = updateVentReadouts(sc, animT);
         lastParamUpdate = animT;
       }
 
-      drawPatientScene(sc, animT, currentLiveVent);
       drawVentWaveforms(sc, animT, currentLiveVent);
       requestAnimationFrame(tick);
     }
