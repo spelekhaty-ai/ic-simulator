@@ -122,18 +122,6 @@
       border: 1px solid #1e293b;
       border-radius: 8px;
       min-height: 245px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-    }
-    .bedside-stage {
-      position: relative;
-      background: var(--panel-dark);
-      border: 1px solid #1e293b;
-      border-radius: 8px;
-      min-height: 245px;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -200,59 +188,6 @@
       margin-top: 8px;
       text-align: center;
       width: 100%;
-    }
-    .patient-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .img-fallback {
-      padding: 8px;
-      font-size: 0.75rem;
-      color: #94a3b8;
-    }
-    .expr-btn {
-      background: #0f172a;
-      color: #cbd5e1;
-      border: 1px solid #334155;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 0.72rem;
-      cursor: pointer;
-    }
-    .expr-btn.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.18);
-      color: #fff;
-      font-weight: 600;
-    }
-    .bedside-details {
-      background: #08101e;
-      border: 1px solid #1e293b;
-      border-radius: 8px;
-      padding: 10px;
-      min-height: 165px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 8px;
-    }
-    .status-chip {
-      display: inline-block;
-      font-size: 0.75rem;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #e2e8f0;
-    }
-    .status-chip.ok { border-color: var(--green); color: #bbf7d0; }
-    .status-chip.warn { border-color: var(--amber); color: #fde68a; }
-    .bedside-caption {
-      font-size: 0.76rem;
-      color: #cbd5e1;
-      margin-top: 6px;
     }
 
     canvas#ventCanvas {
@@ -353,14 +288,6 @@
     .ic-val { font-size: 1.08rem; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
     .ic-sub { font-size: 0.7rem; color: #7dd3fc; }
 
-    .workflow-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 12px;
-    }
-    @media (max-width: 900px) {
-      .workflow-grid { grid-template-columns: 1fr; }
-    }
     .box {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -446,7 +373,7 @@
           <span class="card-title">1. Bedside Patient</span>
           <span class="badge" id="sceneTag">ICU</span>
         </div>
-          <div class="bedside-stage">
+        <div class="bedside-stage">
           <div class="patient-visual-row">
             <div>
               <div class="patient-frame" id="patientFrame">
@@ -458,6 +385,7 @@
           </div>
           <div class="bedside-caption" id="bedsideCaption"></div>
         </div>
+      </div>
 
       <div class="card">
         <div class="card-header">
@@ -756,30 +684,6 @@
       ).join("");
     }
 
-    function renderBedsideSummary(sc) {
-      const details = document.getElementById("bedsideDetails");
-      if (!details) return;
-      const v = sc.visual;
-      const icActive = (phase === "ic_ready" || phase === "ic_running" || phase === "ic_done" || phase === "interpret") && sc.icTarget;
-
-      const chips = [];
-      if (v.vented) chips.push(`<span class="status-chip">Airway: ${sc.vent.mode} (${sc.vent.fiO2Pct.toFixed(1)}% O₂)</span>`);
-      if (v.canopy) chips.push(`<span class="status-chip">Interface: Canopy Hood (Room Air)</span>`);
-      if (v.chestTube) chips.push(`<span class="status-chip ok">Chest Tube: Fluid drain • No air leak</span>`);
-      if (v.crrt === "running") chips.push(`<span class="status-chip ok">CRRT: Steady 18h (Heparin)</span>`);
-      if (v.crrt === "priming") chips.push(`<span class="status-chip warn">CRRT: Priming for severe acidosis</span>`);
-      if (icActive) {
-        const icStatus = phase === "ic_done" || phase === "interpret"
-          ? `IC Complete • REE ${sc.icTarget.ree} kcal/d`
-          : phase === "ic_running"
-            ? `IC Running (${icSecondsLeft}s left)`
-            : "IC Connected • Ready";
-        chips.push(`<span class="status-chip ok">${icStatus}</span>`);
-      }
-
-      details.innerHTML = chips.join("");
-    }
-
     function renderExpressionUI(sc) {
       const controls = document.getElementById("exprControls");
       if (controls) {
@@ -809,7 +713,6 @@
         }
       }
 
-      renderBedsideSummary(sc);
       const cap = document.getElementById("bedsideCaption");
       if (cap) cap.textContent = `${sc.visual.label} • ${sc.visual.note}`;
     }
@@ -966,21 +869,18 @@
       phase = "ic_running";
       icSecondsLeft = 60;
       refreshLiveICTelemetry(sc, 0);
-      renderBedsideSummary(sc);
       renderICPanel();
 
       icInterval = setInterval(() => {
         icSecondsLeft -= 1;
         const elapsed = 60 - icSecondsLeft;
         refreshLiveICTelemetry(sc, elapsed);
-        renderBedsideSummary(sc);
         renderICPanel();
 
         if (icSecondsLeft <= 0) {
           clearInterval(icInterval);
           phase = "ic_done";
           lockFinalICTelemetry(sc);
-          renderBedsideSummary(sc);
           renderICPanel();
           renderActionCard();
         }
@@ -994,7 +894,6 @@
       icSecondsLeft = 0;
       phase = "ic_done";
       lockFinalICTelemetry(sc);
-      renderBedsideSummary(sc);
       renderICPanel();
       renderActionCard();
     }
@@ -1128,7 +1027,6 @@
 
     function bringInIC() {
       phase = "ic_ready";
-      renderBedsideSummary(SCENARIOS[idx]);
       renderICPanel();
       renderActionCard();
     }
